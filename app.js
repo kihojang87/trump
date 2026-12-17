@@ -67,13 +67,13 @@
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 315" width="420" height="315">' +
       '<defs><pattern id="g" width="13" height="13" patternUnits="userSpaceOnUse">' +
-      '<path d="M13 0H0v13" fill="none" stroke="#e8d8d4" stroke-width="1"/></pattern></defs>' +
-      '<rect width="420" height="315" fill="#f9f1ef"/>' +
+      '<path d="M13 0H0v13" fill="none" stroke="#e2e2e6" stroke-width="1"/></pattern></defs>' +
+      '<rect width="420" height="315" fill="#f7f7f8"/>' +
       '<rect x="0" y="0" width="420" height="315" fill="url(#g)" opacity=".55"/>' +
-      '<g transform="translate(158,92) scale(1.05)" fill="none" stroke="#c9a9a3" stroke-width="2.6" ' +
+      '<g transform="translate(158,92) scale(1.05)" fill="none" stroke="#c2c2c8" stroke-width="2.6" ' +
       'stroke-linecap="round" stroke-linejoin="round">' + d + "</g>" +
       '<text x="210" y="252" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="15" ' +
-      'fill="#a9908b" letter-spacing="2">' + esc(type) + "</text></svg>";
+      'fill="#8e8e96" letter-spacing="2">' + esc(type) + "</text></svg>";
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
   function photoOf(it) {
@@ -185,6 +185,8 @@
 
     var img = photoOf(it);
     var dealLabel = it.sale ? (it.rent ? "임대·매매" : "매매") : "임대";
+    var priceText = won_of(it);   // 가격이 없으면 "조건 문의" — 레드 아닌 회색으로
+    var priceCls = (it.sale || (it.pairs && it.pairs.length)) ? "" : ' class="is-text"';
 
     var img = photoOf(it);
     return '' +
@@ -198,7 +200,7 @@
         '<div class="card__body">' +
           '<a href="#listing/' + encodeURIComponent(it.slug) + '"><h3 class="card__title">' + esc(it.title) + "</h3></a>" +
           '<p class="card__price"><span class="deal">' + dealLabel + "</span>" +
-            "<strong>" + esc(won_of(it)) + "</strong>" +
+            "<strong" + priceCls + ">" + esc(priceText) + "</strong>" +
             (!it.sale && it.deposit != null ? '<span class="deal">보증 ' + fmt(it.deposit) + "</span>" : "") +
             (it.sale && it.pairs && it.pairs.length ? '<span class="deal">월 ' + fmt(it.rent) + "</span>" : "") +
             (!it.sale && it.pairs && it.pairs.length > 1 ? '<span class="deal">외 ' + (it.pairs.length - 1) + "</span>" : "") +
@@ -273,7 +275,7 @@
           '<dd class="' + cls + '">' + fmt(p[0]) + " / " + fmt(p[1]) + "</dd></div>";
       });
     } else if (!it.sale) {
-      priceRows += '<div class="pricebox__row"><dt>임대 조건</dt><dd class="big">문의</dd></div>';
+      priceRows += '<div class="pricebox__row"><dt>임대 조건</dt><dd class="big is-text">문의</dd></div>';
     }
 
     var specs = [];
