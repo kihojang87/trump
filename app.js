@@ -327,7 +327,17 @@
       '<div class="agent">' +
         "<div><strong>문의 · " + esc(CFG.legal_name || "(주)중개법인 트럼프부동산") + "</strong><br><span>매물번호 " + cardNo(it) + " · " + esc(shortLoc(it.loc)) + "</span></div>" +
         '<a href="tel:' + tel + '">' + esc(CFG.phone || "010-2660-2010") + "</a>" +
-      "</div>";
+      "</div>" +
+      relatedHTML(it);
+  }
+
+  function relatedHTML(it) {
+    var near = state.all.filter(function (x) {
+      return x.loc === it.loc && x.slug !== it.slug;
+    }).slice(0, 4);
+    if (!near.length) return "";
+    return '<section class="related"><h3>' + esc(shortLoc(it.loc)) + ' 다른 매물</h3><div class="grid">' +
+      near.map(cardHTML).join("") + "</div></section>";
   }
 
   function showDetail(slug) {
@@ -484,6 +494,12 @@
     });
 
     window.addEventListener("hashchange", route);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !$("#detailView").hidden) {
+        history.pushState(null, "", location.pathname);
+        showList(true);
+      }
+    });
     window.addEventListener("scroll", function () {
       $("#header").classList.toggle("is-stuck", window.scrollY > 8);
     }, { passive: true });

@@ -381,6 +381,10 @@ p { margin: 0; }
 .agent span { color: var(--muted); font-size: 13px; }
 .agent a { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
 
+.related { margin-top: 46px; padding-top: 30px; border-top: 1px solid var(--line); }
+.related h3 { font-size: 16px; font-weight: 800; margin-bottom: 16px; }
+.related .grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+
 /* ---------------------------------------------------------------- 푸터 */
 .footer { background: #101815; color: #b5bfb9; padding: 46px 0 34px; }
 .footer__in { display: grid; gap: 20px; }
