@@ -203,6 +203,8 @@
     return Object.keys(OPT_LABEL).filter(function (k) { return !!state.opts[k]; });
   }
 
+  var lastRenderSig = "";
+
   function applyFilters() {
     var kw = state.kw.trim().toLowerCase();
     var optKeys = activeOptKeys();
@@ -248,6 +250,15 @@
     });
 
     state.filtered = out;
+
+    // 결과·조건이 그대로면 DOM을 다시 그리지 않는다.
+    // (범위 입력칸에서 빠져나오는 blur→change때 칩을 다시 그리면, 누르던 × 의 클릭이 사라진다)
+    var sig = state.type + "|" + state.sort + "|" +
+      out.map(function (it) { return it.slug; }).join(",") + "|" +
+      conditionList().map(function (c) { return c.label; }).join(",");
+    if (sig === lastRenderSig) return;
+    lastRenderSig = sig;
+
     state.shown = Math.min(PAGE, out.length);
     renderHead();
     renderGrid();
