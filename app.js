@@ -61,15 +61,15 @@
   function placeholder(type) {
     var d = PH[type] || PH["창고"];
     var svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="420" height="315">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 315" width="420" height="315">' +
       '<defs><pattern id="g" width="13" height="13" patternUnits="userSpaceOnUse">' +
       '<path d="M13 0H0v13" fill="none" stroke="#d9d3c6" stroke-width="1"/></pattern></defs>' +
       '<rect width="420" height="315" fill="#efeae1"/>' +
       '<rect x="0" y="0" width="420" height="315" fill="url(#g)" opacity=".55"/>' +
-      '<g transform="translate(158,105) scale(1.0)" fill="none" stroke="#a99f8c" stroke-width="2.4" ' +
+      '<g transform="translate(158,92) scale(1.05)" fill="none" stroke="#b9ae99" stroke-width="2.6" ' +
       'stroke-linecap="round" stroke-linejoin="round">' + d + "</g>" +
-      '<text x="210" y="248" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="15" ' +
-      'fill="#8d8779" letter-spacing="2">' + esc(type) + "</text></svg>";
+      '<text x="210" y="252" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="15" ' +
+      'fill="#9b9384" letter-spacing="2">' + esc(type) + "</text></svg>";
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
   function photoOf(it) {
@@ -169,13 +169,18 @@
     var meta = [];
     if (it.area_py) meta.push(areaTextShort(it.area_py));
     var fl = "";
+    var flText = "";
     if (it.floors && it.floors.length) {
       var low = Math.min.apply(null, it.floors), high = Math.max.apply(null, it.floors);
       var f1 = function (v) { return v < 0 ? "지하" + Math.abs(v) + "층" : v + "층"; };
       fl = (low === high) ? f1(low) : f1(low) + "~" + f1(high);
+      flText = fl;
     }
     if (fl) meta.push(fl);
-    if (it.floor_total) meta.push(it.floor_total);
+    if (it.floor_total && it.floor_total !== flText && it.floor_total !== (it.floors || []).join("층,") + "층") meta.push(it.floor_total);
+
+    var img = photoOf(it);
+    var dealLabel = it.sale ? (it.rent ? "임대·매매" : "매매") : "임대";
 
     var img = photoOf(it);
     return '' +
@@ -184,13 +189,14 @@
           '<img src="' + img + '" alt="' + esc(it.type + " " + it.title) + '" loading="lazy" decoding="async">' +
           '<span class="card__no">' + cardNo(it) + "</span>" +
           (badges ? '<span class="card__badges">' + badges + "</span>" : "") +
-          '<span class="card__type"><span>' + esc(it.type) + '</span><span>' + esc(it.deal.split("/")[0]) + "</span></span>" +
+          '<span class="card__type"><span>' + esc(it.type) + '</span><span>' + esc(dealLabel) + "</span></span>" +
         "</a>" +
         '<div class="card__body">' +
           '<a href="#listing/' + encodeURIComponent(it.slug) + '"><h3 class="card__title">' + esc(it.title) + "</h3></a>" +
-          '<p class="card__price"><span class="deal">' + (it.sale ? "매매" : "임대") + "</span>" +
+          '<p class="card__price"><span class="deal">' + dealLabel + "</span>" +
             "<strong>" + esc(won_of(it)) + "</strong>" +
             (!it.sale && it.deposit != null ? '<span class="deal">보증 ' + fmt(it.deposit) + "</span>" : "") +
+            (it.sale && it.pairs && it.pairs.length ? '<span class="deal">월 ' + fmt(it.rent) + "</span>" : "") +
             (!it.sale && it.pairs && it.pairs.length > 1 ? '<span class="deal">외 ' + (it.pairs.length - 1) + "</span>" : "") +
           "</p>" +
           '<p class="card__meta"><span class="loc">' + esc(shortLoc(it.loc)) + "</span>" +
@@ -254,18 +260,21 @@
     var priceRows = "";
     if (it.sale) {
       priceRows += '<div class="pricebox__row"><dt>매매가</dt><dd class="big">' + fmt(it.sale) + "원</dd></div>";
-    } else if (it.pairs && it.pairs.length) {
+    }
+    if (it.pairs && it.pairs.length) {
       it.pairs.forEach(function (p, i) {
-        priceRows += '<div class="pricebox__row"><dt>' + (it.pairs.length > 1 ? "조건 " + (i + 1) : "보증금 / 월세") + "</dt>" +
-          '<dd class="' + (i === 0 ? "big" : "") + '">' + fmt(p[0]) + " / " + fmt(p[1]) + "</dd></div>";
+        var dt = it.pairs.length > 1 ? "조건 " + (i + 1) : "보증금 / 월세";
+        var cls = (i === 0 && !it.sale) ? "big" : "";
+        priceRows += '<div class="pricebox__row"><dt>' + dt + "</dt>" +
+          '<dd class="' + cls + '">' + fmt(p[0]) + " / " + fmt(p[1]) + "</dd></div>";
       });
-    } else {
+    } else if (!it.sale) {
       priceRows += '<div class="pricebox__row"><dt>임대 조건</dt><dd class="big">문의</dd></div>';
     }
 
     var specs = [];
     specs.push(["매물 유형", it.type + (it.type_raw && it.type_raw !== it.type ? " (" + it.type_raw + ")" : "")]);
-    specs.push(["거래 방식", it.deal]);
+    specs.push(["거래 방식", it.sale ? (it.pairs && it.pairs.length ? "매매·임대" : "매매") : "임대"]);
     if (it.area_py) specs.push(["전용·연면적", areaText(it.area_py)]);
     if (it.land_m2) specs.push(["대지면적", it.land_m2.toLocaleString("ko-KR") + "㎡ (" + Math.round(it.land_m2 / 3.3058) + "평)"]);
     if (it.gfa_m2) specs.push(["건축 연면적", it.gfa_m2.toLocaleString("ko-KR") + "㎡ (" + Math.round(it.gfa_m2 / 3.3058) + "평)"]);
@@ -293,7 +302,7 @@
     return '' +
       '<div class="dhead">' +
         '<span class="badge">' + esc(it.type) + "</span>" +
-        '<span class="badge">' + esc(it.deal) + "</span>" + badges +
+        '<span class="badge">' + esc(it.sale ? (it.pairs && it.pairs.length ? "매매·임대" : "매매") : "임대") + "</span>" + badges +
         '<span class="badge">' + cardNo(it) + "</span>" +
       "</div>" +
       '<h1 class="dtitle">' + esc(it.title) + "</h1>" +
@@ -312,10 +321,9 @@
             '<a class="btn btn--dark" href="tel:' + tel + '">전화 문의</a>' +
             '<a class="btn btn--line" href="sms:' + tel + '">문자 문의</a>' +
           "</div>" +
+          '<section class="specs"><h3>매물 정보</h3><dl>' + specHTML + "</dl></section>" +
         "</div>" +
       "</div>" +
-
-      '<section class="specs"><h3>매물 정보</h3><dl>' + specHTML + "</dl></section>" +
 
       '<section class="desc">' +
         "<h3>상세 설명</h3>" +

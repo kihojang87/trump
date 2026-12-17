@@ -363,12 +363,15 @@ p { margin: 0; }
 
 .specs { margin-top: 26px; border-top: 1px solid var(--line); }
 .specs h3, .desc h3 { font-size: 16px; font-weight: 800; margin: 26px 0 12px; }
+.dlayout .specs { margin-top: 20px; border-top: 0; }
+.dlayout .specs h3 { margin-top: 6px; font-size: 15px; }
+.dlayout .specs dl { grid-template-columns: 1fr; }
 .specs dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 0; }
 .specs .row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
 .specs dt { flex: none; width: 88px; color: var(--muted); font-weight: 600; }
 .specs dd { margin: 0; color: #232d28; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.desc { margin-top: 8px; }
+.desc { margin-top: 34px; }
 .desc p { color: #3b453f; font-size: 15px; line-height: 1.75; white-space: pre-line; }
 .desc .floorlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #3b453f; font-size: 14px; }
 
