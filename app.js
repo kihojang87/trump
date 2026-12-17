@@ -5,6 +5,7 @@
   "use strict";
 
   var PAGE = 24;
+  var KAKAO_FALLBACK = "https://open.kakao.com/o/sOMTHR1i";
   var CFG = {};
   var state = {
     all: [],
@@ -49,6 +50,9 @@
     if (it.sale) return fmt(it.sale);
     if (it.pairs && it.pairs.length) return "월 " + fmt(it.rent);
     return "조건 문의";
+  }
+  function kakaoURL() {
+    return CFG.kakao_url || KAKAO_FALLBACK;
   }
 
   /* ------------------------------------------------------------ 사진 없을 때 도형 */
@@ -320,6 +324,7 @@
           '<div class="dactions">' +
             '<a class="btn btn--dark" href="tel:' + tel + '">전화 문의</a>' +
             '<a class="btn btn--line" href="sms:' + tel + '">문자 문의</a>' +
+            '<a class="btn btn--kakao" href="' + esc(kakaoURL()) + '" target="_blank" rel="noopener">카톡 문의</a>' +
           "</div>" +
           '<section class="specs"><h3>매물 정보</h3><dl>' + specHTML + "</dl></section>" +
         "</div>" +
@@ -353,6 +358,7 @@
     $("#listView").hidden = true;
     $("#detailView").hidden = false;
     $("#stickyBar").hidden = false;
+    document.body.classList.add("has-stickybar");
     var body = $("#detailBody");
 
     if (!it) {
@@ -382,6 +388,7 @@
     $("#listView").hidden = false;
     $("#detailView").hidden = true;
     $("#stickyBar").hidden = true;
+    document.body.classList.remove("has-stickybar");
     document.title = $("#listView").getAttribute("data-title") || document.title;
     if (restore && state.scrollY) window.scrollTo(0, state.scrollY);
   }
@@ -449,6 +456,41 @@
     });
   }
 
+  /* ------------------------------------------------------------ 카톡 상담 창 */
+  function bindKakao() {
+    var fab = $("#kakaoFab"), pop = $("#kakaoPop"), closeBtn = $("#kakaoClose");
+    if (!fab || !pop) return;
+
+    function open() {
+      pop.hidden = false;
+      fab.setAttribute("aria-expanded", "true");
+      var go = $("#kakaoOpen");
+      if (go) go.focus({ preventScroll: true });
+    }
+    function close(back) {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      fab.setAttribute("aria-expanded", "false");
+      if (back) fab.focus({ preventScroll: true });
+    }
+
+    fab.addEventListener("click", function () {
+      if (pop.hidden) open(); else close(false);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", function () { close(true); });
+    pop.addEventListener("click", function (e) {
+      if (e.target.closest("a")) close(false);   // 링크를 누르면 창은 접는다
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close(true);
+    });
+    document.addEventListener("click", function (e) {
+      if (pop.hidden) return;
+      if (e.target.closest && e.target.closest("#kakaoWidget")) return;
+      close(false);
+    });
+  }
+
   function bind() {
     $$("#nav a").forEach(function (a) {
       a.addEventListener("click", function () {
@@ -503,7 +545,8 @@
 
     window.addEventListener("hashchange", route);
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !$("#detailView").hidden) {
+      var pop = $("#kakaoPop");
+      if (e.key === "Escape" && !$("#detailView").hidden && (!pop || pop.hidden)) {
         history.pushState(null, "", location.pathname);
         showList(true);
       }
@@ -527,6 +570,7 @@
       buildStats();
       buildDongOptions();
       bind();
+      bindKakao();
       setType("all");
       route();
       var meta = doc.meta || {};

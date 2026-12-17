@@ -208,6 +208,29 @@
 <div class="stickybar" id="stickyBar" hidden>
   <a class="btn btn--dark" id="stickyCall" href="tel:01026602010" data-config-href="phone_href">전화 문의</a>
   <a class="btn btn--brass" id="stickySms" href="sms:01026602010" data-config-href="sms_href">문자 문의</a>
+  <a class="btn btn--kakao" id="stickyKakao" href="https://open.kakao.com/o/sOMTHR1i" target="_blank" rel="noopener" data-config-href="kakao_url">카톡 문의</a>
+</div>
+
+<!-- 카톡 상담: 우측 하단 플로팅 버튼 + 작은 상담 창 -->
+<div class="kakao" id="kakaoWidget">
+  <div class="kakao__pop" id="kakaoPop" role="dialog" aria-labelledby="kakaoPopTitle" hidden>
+    <div class="kakao__head">
+      <span class="kakao__mark" aria-hidden="true">💬</span>
+      <div class="kakao__headtext">
+        <strong id="kakaoPopTitle">트럼프부동산 1:1 카톡 상담</strong>
+        <small>남겨 주신 문의는 확인 후 순차로 답변드립니다.</small>
+      </div>
+      <button type="button" class="kakao__close" id="kakaoClose" aria-label="상담 창 닫기">×</button>
+    </div>
+    <p class="kakao__text">궁금한 매물 번호(NO.)나 조건(지역·면적·예산)을 채팅으로 남겨 주세요. 확인 후 조건에 맞는 매물을 안내해 드립니다.</p>
+    <a class="kakao__go" id="kakaoOpen" href="https://open.kakao.com/o/sOMTHR1i" target="_blank" rel="noopener" data-config-href="kakao_url">
+      <span aria-hidden="true">💬</span> 카카오톡 채팅 열기
+    </a>
+    <a class="kakao__tel" href="tel:01026602010" data-config-href="phone_href">급하시면 전화 <b data-config="phone">010-2660-2010</b></a>
+  </div>
+  <button type="button" class="kakao__fab" id="kakaoFab" aria-expanded="false" aria-controls="kakaoPop" aria-haspopup="dialog">
+    <span class="kakao__icon" aria-hidden="true">💬</span><span>카톡 상담</span>
+  </button>
 </div>
 
 <script src="app.js"></script>
