@@ -810,7 +810,10 @@
       el.addEventListener("change", function () {
         readRangeInputs();
         syncSelects();
-        applyFilters();
+        // 입력칸에서 빠져나오는 순간의 재그리기는 한 박자 미룬다.
+        // (바로 그리면 누르고 있던 조건 칩 × 나 카드가 사라져 클릭이 싱킨다)
+        clearTimeout(rt);
+        rt = setTimeout(applyFilters, 0);
       });
       el.addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); this.blur(); }
