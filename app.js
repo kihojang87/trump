@@ -13,12 +13,29 @@
     type: "all",
     dong: "",
     deal: "",
-    dep: 0,
-    rent: 0,
+    depMin: null, depMax: null,
+    rentMin: null, rentMax: null,
+    areaMin: null, areaMax: null,
+    floor: "",
+    opts: {},
     kw: "",
     sort: "new",
     filtered: [],
     scrollY: 0
+  };
+
+  /* 면적 드롭다운 ↔ 범위 입력 연동 값 */
+  var AREA_PRESETS = {
+    "lte30": [null, 30],
+    "30-60": [30, 60],
+    "60-100": [60, 100],
+    "100-300": [100, 300],
+    "gte300": [300, null]
+  };
+  var FLOOR_LABEL = { "": "전체", "1": "1층", "b": "지하", "2up": "2층 이상" };
+  var OPT_LABEL = {
+    parking: "주차", yard: "마당·단독", truck: "대형차·진입",
+    new: "신축", avail: "즉시입주", photo: "사진 있는 매물만"
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -106,19 +123,99 @@
   }
 
   /* ------------------------------------------------------------ 필터 */
+  function numOrNull(v) {
+    var s = String(v == null ? "" : v).replace(/[,\s]/g, "");
+    if (!s) return null;
+    var n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+  function bound(v) { var n = numOrNull(v); return (n === null || n <= 0) ? null : n; }
+  function hasRange(min, max) { return min !== null || max !== null; }
+  function inRange(v, min, max) {
+    if (!hasRange(min, max)) return true;
+    if (v === null || v === undefined || v === "" || isNaN(v)) return false;
+    if (min !== null && v < min) return false;
+    if (max !== null && v > max) return false;
+    return true;
+  }
+  /* 범위 표기: '3,000만~5,000만' / '3,000만 이하' / '3,000만 이상' */
+  function rangeText(min, max) {
+    if (min !== null && max !== null) return fmt(min) + "~" + fmt(max);
+    if (max !== null) return fmt(max) + " 이하";
+    if (min !== null) return fmt(min) + " 이상";
+    return "";
+  }
+
+  /* 층수: floors 배열 + area_text/title/floor_total 표기에서 함께 읽는다 (한 번만 계산) */
+  function floorsOf(it) {
+    if (it.__floors) return it.__floors;
+    var seen = {}, out = [];
+    function add(n) { if (n && !seen[n]) { seen[n] = 1; out.push(n); } }
+    (it.floors || []).forEach(function (f) { add(+f); });
+    var text = [it.area_text, it.title, it.floor_total].join(" ");
+    var re = /(지하\s*)?(\d{1,2})\s*층/g, m;
+    while ((m = re.exec(text))) add(m[1] ? -parseInt(m[2], 10) : parseInt(m[2], 10));
+    it.__floors = out;
+    return out;
+  }
+
+  function hayOf(it) {
+    if (it.__hay == null) {
+      it.__hay = [it.title, it.desc, it.area_text, it.floor_total, it.yongdo, it.avail]
+        .join(" ").toLowerCase();
+    }
+    return it.__hay;
+  }
+
+  /* 특징·옵션 칩 매칭 (title · desc · feat · badges · avail · photos) */
+  var OPT_TESTS = {
+    parking: function (it) {
+      return (!!it.feat && Number(it.feat.parking) > 0) || /주차/.test(hayOf(it));
+    },
+    yard: function (it) {
+      return (!!it.feat && !!it.feat.yard) || /마당|단독/.test(hayOf(it));
+    },
+    truck: function (it) {
+      return (!!it.feat && (Number(it.feat.truckTon) > 0 || !!it.feat.freightTon)) ||
+        /대형차|진입|트럭|톤/.test(hayOf(it));
+    },
+    "new": function (it) {
+      return (it.badges || []).indexOf("신축") >= 0 || /신축/.test(hayOf(it));
+    },
+    avail: function (it) {
+      return (it.badges || []).indexOf("즉시입주") >= 0 || /즉시/.test(hayOf(it));
+    },
+    photo: function (it) {
+      return !!(it.photos && it.photos.length);
+    }
+  };
+
+  function activeOptKeys() {
+    return Object.keys(OPT_LABEL).filter(function (k) { return !!state.opts[k]; });
+  }
+
   function applyFilters() {
     var kw = state.kw.trim().toLowerCase();
+    var optKeys = activeOptKeys();
     var out = state.all.filter(function (it) {
       if (state.type !== "all" && it.type !== state.type) return false;
       if (state.dong && it.loc !== state.dong) return false;
       if (state.deal && (it.deal || "").indexOf(state.deal) < 0) return false;
-      if (state.dep) {
-        if (it.sale) return false;
-        if (it.deposit == null || it.deposit > state.dep) return false;
+      if (!inRange(it.deposit == null ? null : it.deposit, state.depMin, state.depMax)) return false;
+      if (!inRange(it.rent == null ? null : it.rent, state.rentMin, state.rentMax)) return false;
+      if (!inRange(it.area_py == null ? null : it.area_py, state.areaMin, state.areaMax)) return false;
+      if (state.floor) {
+        var fs = floorsOf(it);
+        if (state.floor === "1") {
+          if (fs.indexOf(1) < 0) return false;
+        } else if (state.floor === "b") {
+          if (!fs.some(function (f) { return f < 0; })) return false;
+        } else if (state.floor === "2up") {
+          if (!fs.some(function (f) { return f >= 2; })) return false;
+        }
       }
-      if (state.rent) {
-        if (it.sale) return false;
-        if (it.rent == null || it.rent > state.rent) return false;
+      for (var i = 0; i < optKeys.length; i++) {
+        if (!OPT_TESTS[optKeys[i]](it)) return false;
       }
       if (kw) {
         var hay = [it.title, it.desc, it.loc, it.region, it.type, it.yongdo, it.floor_total]
@@ -145,6 +242,7 @@
     state.shown = Math.min(PAGE, out.length);
     renderHead();
     renderGrid();
+    renderActiveBar();
   }
 
   function renderHead() {
@@ -155,10 +253,144 @@
 
     var bits = [];
     if (state.deal) bits.push(state.deal);
-    if (state.dep) bits.push("보증 " + fmt(state.dep) + " 이하");
-    if (state.rent) bits.push("월 " + fmt(state.rent) + " 이하");
+    if (hasRange(state.depMin, state.depMax)) bits.push("보증 " + rangeText(state.depMin, state.depMax));
+    if (hasRange(state.rentMin, state.rentMax)) bits.push("월 " + rangeText(state.rentMin, state.rentMax));
+    if (hasRange(state.areaMin, state.areaMax)) bits.push("면적 " + rangeText(state.areaMin, state.areaMax) + "평");
+    if (state.floor) bits.push(FLOOR_LABEL[state.floor]);
+    activeOptKeys().forEach(function (k) { bits.push(OPT_LABEL[k]); });
     if (state.kw) bits.push('"' + state.kw + '"');
     $("#resultNote").textContent = bits.length ? "· " + bits.join(" · ") : "";
+  }
+
+  /* --------------------------------------------- 적용 중인 조건 요약 칩 */
+  function conditionList() {
+    var list = [];
+    if (state.dong) list.push({ label: shortLoc(state.dong), clear: function () { state.dong = ""; } });
+    if (state.deal) list.push({ label: state.deal, clear: function () { state.deal = ""; } });
+    if (hasRange(state.depMin, state.depMax)) list.push({
+      label: "보증금 " + rangeText(state.depMin, state.depMax),
+      clear: function () { state.depMin = null; state.depMax = null; }
+    });
+    if (hasRange(state.rentMin, state.rentMax)) list.push({
+      label: "월세 " + rangeText(state.rentMin, state.rentMax),
+      clear: function () { state.rentMin = null; state.rentMax = null; }
+    });
+    if (hasRange(state.areaMin, state.areaMax)) list.push({
+      label: "면적 " + rangeText(state.areaMin, state.areaMax) + "평",
+      clear: function () { state.areaMin = null; state.areaMax = null; }
+    });
+    if (state.floor) list.push({
+      label: FLOOR_LABEL[state.floor],
+      clear: function () { state.floor = ""; }
+    });
+    activeOptKeys().forEach(function (k) {
+      list.push({ label: OPT_LABEL[k], clear: function () { delete state.opts[k]; } });
+    });
+    if (state.kw) list.push({ label: '"' + state.kw + '"', clear: function () { state.kw = ""; $("#kw").value = ""; } });
+    return list;
+  }
+
+  function renderActiveBar() {
+    var bar = $("#activeBar"), ul = $("#activeList");
+    if (!bar || !ul) return;
+    var list = conditionList();
+    bar.hidden = list.length === 0;
+    ul.innerHTML = list.map(function (c, i) {
+      return '<li class="cond"><span>' + esc(c.label) + '</span>' +
+        '<button type="button" class="cond__x" data-i="' + i + '" aria-label="' + esc(c.label) + ' 조건 해제">×</button></li>';
+    }).join("");
+    ul.onclick = function (e) {
+      var b = e.target.closest("button[data-i]");
+      if (!b) return;
+      var c = list[+b.getAttribute("data-i")];
+      if (!c) return;
+      c.clear();
+      refreshFilterUI();
+    };
+  }
+
+  /* --------------------------------------------- 조건 UI ↔ 상태 동기화 */
+  function setSelect(sel, v) {
+    if (!sel) return;
+    var ok = Array.prototype.some.call(sel.options, function (o) { return o.value === v; });
+    sel.value = ok ? v : "";
+  }
+
+  function syncInputs(force) {
+    function put(id, v) {
+      var el = $(id);
+      if (el && (force || document.activeElement !== el)) el.value = (v === null ? "" : v);
+    }
+    put("#aDepMin", state.depMin); put("#aDepMax", state.depMax);
+    put("#aRentMin", state.rentMin); put("#aRentMax", state.rentMax);
+    put("#aAreaMin", state.areaMin); put("#aAreaMax", state.areaMax);
+  }
+
+  function syncSelects() {
+    // 드롭다운은 '최소 없음 + 최대 = 프리셋'일 때만 그 값을 보여 준다
+    setSelect($("#fDep"), (state.depMin === null && state.depMax !== null) ? String(state.depMax) : "");
+    setSelect($("#fRent"), (state.rentMin === null && state.rentMax !== null) ? String(state.rentMax) : "");
+    var key = "";
+    Object.keys(AREA_PRESETS).forEach(function (k) {
+      var p = AREA_PRESETS[k];
+      if (state.areaMin === p[0] && state.areaMax === p[1]) key = k;
+    });
+    setSelect($("#fArea"), key);
+  }
+
+  function syncChips() {
+    $$("#floorChips .chip").forEach(function (b) {
+      var on = b.getAttribute("data-floor") === state.floor;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#optChips .chip").forEach(function (b) {
+      var on = !!state.opts[b.getAttribute("data-opt")];
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function readRangeInputs() {
+    state.depMin = bound($("#aDepMin").value);
+    state.depMax = bound($("#aDepMax").value);
+    state.rentMin = bound($("#aRentMin").value);
+    state.rentMax = bound($("#aRentMax").value);
+    state.areaMin = bound($("#aAreaMin").value);
+    state.areaMax = bound($("#aAreaMax").value);
+  }
+
+  function refreshFilterUI(force) {
+    syncInputs(force);
+    syncSelects();
+    syncChips();
+    applyFilters();
+  }
+
+  function resetAllFilters() {
+    state.dong = ""; state.deal = ""; state.kw = "";
+    state.depMin = state.depMax = null;
+    state.rentMin = state.rentMax = null;
+    state.areaMin = state.areaMax = null;
+    state.floor = ""; state.opts = {}; state.sort = "new";
+    $("#kw").value = "";
+    $("#fDong").value = "";
+    $("#fDeal").value = "";
+    $("#fSort").value = "new";
+    refreshFilterUI(true);
+  }
+
+  /* 상세 조건검색 패널 열기/닫기 */
+  function setAdvOpen(open) {
+    var panel = $("#advPanel"), btn = $("#advToggle");
+    if (!panel || !btn) return;
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) return;
+    // 필터바에 가려지지 않게 패널 머리를 보이는 위치로 맞춘다
+    var head = $("#header").offsetHeight + $("#filterbar").offsetHeight;
+    var top = panel.getBoundingClientRect().top + window.scrollY - head - 8;
+    if (panel.getBoundingClientRect().top < head + 4) window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 
   /* ------------------------------------------------------------ 카드 */
@@ -519,16 +751,76 @@
       window.scrollTo(0, $("#listView").offsetTop);
     });
 
-    $("#fDong").addEventListener("change", function () { state.dong = this.value; applyFilters(); });
-    $("#fDeal").addEventListener("change", function () { state.deal = this.value; applyFilters(); });
-    $("#fDep").addEventListener("change", function () { state.dep = +this.value || 0; applyFilters(); });
-    $("#fRent").addEventListener("change", function () { state.rent = +this.value || 0; applyFilters(); });
+    $("#fDong").addEventListener("change", function () { state.dong = this.value; syncSelects(); applyFilters(); });
+    $("#fDeal").addEventListener("change", function () { state.deal = this.value; syncSelects(); applyFilters(); });
     $("#fSort").addEventListener("change", function () { state.sort = this.value; applyFilters(); });
 
+    // 상세 조건: 드롭다운 → 범위 입력칸 연동
+    $("#fDep").addEventListener("change", function () {
+      state.depMin = null;
+      state.depMax = bound(this.value);
+      syncInputs(); applyFilters();
+    });
+    $("#fRent").addEventListener("change", function () {
+      state.rentMin = null;
+      state.rentMax = bound(this.value);
+      syncInputs(); applyFilters();
+    });
+    $("#fArea").addEventListener("change", function () {
+      var p = AREA_PRESETS[this.value] || [null, null];
+      state.areaMin = p[0];
+      state.areaMax = p[1];
+      syncInputs(); applyFilters();
+    });
+
+    // 상세 조건: 범위 입력칸 → 드롭다운 연동
+    var rt = null;
+    ["#aDepMin", "#aDepMax", "#aRentMin", "#aRentMax", "#aAreaMin", "#aAreaMax"].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener("input", function () {
+        readRangeInputs();
+        syncSelects();
+        clearTimeout(rt);
+        rt = setTimeout(applyFilters, 160);
+      });
+      el.addEventListener("change", function () {
+        readRangeInputs();
+        syncSelects();
+        applyFilters();
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); this.blur(); }
+      });
+    });
+
+    // 층수 · 특징/옵션 칩
+    $("#floorChips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip");
+      if (!b) return;
+      state.floor = b.getAttribute("data-floor");
+      syncChips();
+      applyFilters();
+    });
+    $("#optChips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip");
+      if (!b) return;
+      var k = b.getAttribute("data-opt");
+      if (state.opts[k]) delete state.opts[k]; else state.opts[k] = true;
+      syncChips();
+      applyFilters();
+    });
+
+    // 상세 조건검색 토글
+    $("#advToggle").addEventListener("click", function () {
+      setAdvOpen(this.getAttribute("aria-expanded") !== "true");
+    });
+    $("#activeReset").addEventListener("click", function () {
+      resetAllFilters();
+    });
+
     $("#resetBtn").addEventListener("click", function () {
-      $("#fDong").value = ""; $("#fDeal").value = ""; $("#fDep").value = "";
-      $("#fRent").value = ""; $("#fSort").value = "new"; $("#kw").value = "";
-      state.dong = ""; state.deal = ""; state.dep = 0; state.rent = 0; state.kw = ""; state.sort = "new";
+      resetAllFilters();
       state.type = "all";
       history.replaceState(null, "", location.pathname);
       setType("all");
@@ -573,6 +865,7 @@
       buildDongOptions();
       bind();
       bindKakao();
+      syncChips();
       setType("all");
       route();
       var meta = doc.meta || {};

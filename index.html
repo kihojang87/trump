@@ -99,11 +99,22 @@
 
     <div class="filterbar" id="filterbar">
       <div class="wrap filterbar__in">
+        <button class="btn btn--ghost adv-toggle" id="advToggle" type="button" aria-expanded="false" aria-controls="advPanel">
+          상세 조건검색 <span class="adv-toggle__caret" aria-hidden="true">▾</span>
+        </button>
         <select id="fDong" aria-label="지역 선택"><option value="">전체 지역</option></select>
         <select id="fDeal" aria-label="거래 방식">
           <option value="">임대·매매 전체</option>
           <option value="임대">임대</option>
           <option value="매매">매매</option>
+        </select>
+        <select id="fArea" aria-label="면적">
+          <option value="">전체 면적</option>
+          <option value="lte30">30평 이하</option>
+          <option value="30-60">30~60평</option>
+          <option value="60-100">60~100평</option>
+          <option value="100-300">100~300평</option>
+          <option value="gte300">300평 이상</option>
         </select>
         <select id="fDep" aria-label="보증금 범위">
           <option value="">보증금 전체</option>
@@ -128,6 +139,66 @@
           <option value="dep">보증금 낮은순</option>
         </select>
         <button class="btn btn--ghost" id="resetBtn" type="button">초기화</button>
+      </div>
+    </div>
+
+    <!-- 상세 조건검색 패널 -->
+    <div class="adv" id="advPanel" hidden>
+      <div class="wrap adv__in">
+        <div class="adv__cols">
+          <div class="adv__field">
+            <span class="adv__label">보증금 <em>만원</em></span>
+            <div class="range">
+              <input class="range__in" id="aDepMin" type="number" min="0" step="100" inputmode="numeric" placeholder="최소" aria-label="보증금 최소 (만원)">
+              <span class="range__dash" aria-hidden="true">~</span>
+              <input class="range__in" id="aDepMax" type="number" min="0" step="100" inputmode="numeric" placeholder="최대" aria-label="보증금 최대 (만원)">
+            </div>
+          </div>
+          <div class="adv__field">
+            <span class="adv__label">월세 <em>만원</em></span>
+            <div class="range">
+              <input class="range__in" id="aRentMin" type="number" min="0" step="10" inputmode="numeric" placeholder="최소" aria-label="월세 최소 (만원)">
+              <span class="range__dash" aria-hidden="true">~</span>
+              <input class="range__in" id="aRentMax" type="number" min="0" step="10" inputmode="numeric" placeholder="최대" aria-label="월세 최대 (만원)">
+            </div>
+          </div>
+          <div class="adv__field">
+            <span class="adv__label">면적 <em>평</em></span>
+            <div class="range">
+              <input class="range__in" id="aAreaMin" type="number" min="0" step="5" inputmode="numeric" placeholder="최소" aria-label="면적 최소 (평)">
+              <span class="range__dash" aria-hidden="true">~</span>
+              <input class="range__in" id="aAreaMax" type="number" min="0" step="5" inputmode="numeric" placeholder="최대" aria-label="면적 최대 (평)">
+            </div>
+          </div>
+          <div class="adv__field">
+            <span class="adv__label">층수</span>
+            <div class="chips" id="floorChips" role="group" aria-label="층수 조건">
+              <button class="chip is-on" type="button" data-floor="" aria-pressed="true">전체</button>
+              <button class="chip" type="button" data-floor="1" aria-pressed="false">1층</button>
+              <button class="chip" type="button" data-floor="b" aria-pressed="false">지하</button>
+              <button class="chip" type="button" data-floor="2up" aria-pressed="false">2층 이상</button>
+            </div>
+          </div>
+          <div class="adv__field adv__field--wide">
+            <span class="adv__label">특징 · 옵션 <em>여러 개 선택</em></span>
+            <div class="chips" id="optChips" role="group" aria-label="특징·옵션 조건">
+              <button class="chip" type="button" data-opt="parking" aria-pressed="false">주차</button>
+              <button class="chip" type="button" data-opt="yard" aria-pressed="false">마당·단독</button>
+              <button class="chip" type="button" data-opt="truck" aria-pressed="false">대형차·진입</button>
+              <button class="chip" type="button" data-opt="new" aria-pressed="false">신축</button>
+              <button class="chip" type="button" data-opt="avail" aria-pressed="false">즉시입주</button>
+              <button class="chip" type="button" data-opt="photo" aria-pressed="false">사진 있는 매물만</button>
+            </div>
+          </div>
+        </div>
+        <p class="adv__note">면적·금액 정보가 없는 매물은 해당 조건에서 제외됩니다. 조건은 조합해서 바로 적용됩니다.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="activebar" id="activeBar" hidden>
+        <ul class="activebar__list" id="activeList" aria-label="적용 중인 조건"></ul>
+        <button class="activebar__reset" id="activeReset" type="button">초기화</button>
       </div>
     </div>
 
