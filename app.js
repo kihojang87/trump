@@ -425,7 +425,7 @@
   }
   function pyText(py) {
     if (py < 100 && py % 1) return py.toFixed(1);
-    return String(Math.round(py));
+    return Math.round(py).toLocaleString("ko-KR");
   }
   function areaLine(it) {
     if (!it.area_py) return "";

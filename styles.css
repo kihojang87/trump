@@ -579,6 +579,7 @@ p { margin: 0; }
 .consult__close:hover { color: var(--ink); }
 body.consult-off .consult { display: none; }
 body.adv-open .consult { display: none; }
+body.is-detail .consult { display: none; }
 body.is-detail .tabsbar, body.is-detail .filters { display: none; }
 
 /* 매물 소개글 접기 */
@@ -630,7 +631,6 @@ body.is-detail .tabsbar, body.is-detail .filters { display: none; }
   .tabs { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
   .tab { min-width: 0; font-size: 14px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
-  .card__media { width: 118px; height: 118px; }
   .card__price strong { font-size: 16.5px; }
   .card__title { font-size: 15px; }
   .listmeta { padding-top: 18px; }
@@ -642,6 +642,12 @@ body.is-detail .tabsbar, body.is-detail .filters { display: none; }
   .adv__foot { justify-content: flex-end; }
   .adv__foot .btn { flex: 0 0 auto; min-width: 150px; }
   .dlayout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+
+@media (min-width: 1180px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card__media { width: 108px; height: 108px; }
+  .card__price strong { font-size: 15.5px; }
 }
 
 @media (max-width: 899px) {
@@ -663,8 +669,9 @@ body.is-detail .tabsbar, body.is-detail .filters { display: none; }
 @media (max-width: 640px) {
   .wrap { padding: 0 14px; }
   .brand strong { font-size: 15.5px; }
-  .tabs { padding: 0 8px; }
-  .tab { min-width: 78px; padding: 0 8px; font-size: 13px; }
+  .tabs { padding: 0 6px; }
+  .tab { min-width: 60px; padding: 0 6px; font-size: 12.5px; gap: 3px; }
+  .tab b { font-size: 10px; }
   .filters__in { padding-top: 7px; padding-bottom: 7px; gap: 5px; }
   .pill { padding: 7px 10px; font-size: 12px; }
   .listmeta { padding-top: 12px; }
