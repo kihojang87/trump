@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>황금부동산 · 하남 창고·공장·상가 매물</title>
 <meta name="description" content="하남시를 중심으로 창고·공장·상가·사무실·토지 매물을 안내하는 (주)황금부동산중개법인입니다. 대표전화 010-2660-2010.">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="황금부동산 · 하남 창고·공장·상가 매물">
 <meta property="og:description" content="하남·남양주 일대 창고·공장·상가·토지 매물을 동 단위로 안내합니다.">
@@ -34,118 +34,112 @@
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
 
-<div class="topbar" id="topbar">
-  <div class="wrap topbar__in">
-    <span class="topbar__note" data-config="tagline">하남·남양주 창고·공장·상가 전문</span>
-    <a class="topbar__tel" href="tel:01026602010" data-config-href="phone_href">대표전화 <b data-config="phone">010-2660-2010</b></a>
-  </div>
-</div>
+<!-- ============================ 상단 헤더 ============================ -->
+<header class="hdr" id="header">
+  <div class="wrap hdr__in">
+    <button class="icon-btn hdr__menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="메뉴 열기">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
 
-<header class="header" id="header">
-  <div class="wrap header__in">
     <a class="brand" href="#" aria-label="황금부동산 홈">
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="1.5" y="1.5" width="45" height="45" rx="10" stroke="currentColor" stroke-width="1.6"/><path d="M14 17h20M24 17v16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
-      </span>
-      <span class="brand__text">
-        <strong data-config="brand">황금부동산</strong>
-        <small data-config="brand_sub">(주)중개법인 · 상업용 부동산</small>
-      </span>
+      <strong data-config="brand">황금부동산</strong>
+      <small>HWANGGUM REAL ESTATE</small>
     </a>
 
-    <nav class="nav" id="nav" aria-label="매물 분류">
+    <div class="hdr__act">
+      <a class="hdr__tel" href="tel:01026602010" data-config-href="phone_href">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M6.6 3.5 9 3l1.6 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.6-.5 2.4c-.3 1.3-1.5 2.2-2.8 2.1C9.9 17 5.6 12.4 4.4 6.3c-.2-1.3.7-2.5 2-2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span data-config="phone">010-2660-2010</span>
+      </a>
+      <button class="icon-btn" id="searchBtn" type="button" aria-expanded="false" aria-controls="advPanel" aria-label="검색 · 상세 조건검색">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 메뉴 드로어 -->
+<div class="drawer" id="drawer" hidden>
+  <div class="wrap drawer__in">
+    <p class="drawer__label">매물 분류</p>
+    <div class="drawer__types" id="drawerTypes">
       <a href="#type=all" data-type="all" class="is-on">전체 매물</a>
       <a href="#type=창고" data-type="창고">창고</a>
       <a href="#type=공장" data-type="공장">공장</a>
       <a href="#type=상가·사무실" data-type="상가·사무실">상가·사무실</a>
       <a href="#type=토지·기타" data-type="토지·기타">토지·기타</a>
-    </nav>
+    </div>
 
-    <a class="header__call" href="tel:01026602010" data-config-href="phone_href">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M6.6 3.5 9 3l1.6 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.6-.5 2.4c-.3 1.3-1.5 2.2-2.8 2.1C9.9 17 5.6 12.4 4.4 6.3c-.2-1.3.7-2.5 2-2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-      <span data-config="phone">010-2660-2010</span>
+    <p class="drawer__label">바로 연락</p>
+    <a class="drawer__row" href="tel:01026602010" data-config-href="phone_href">
+      <span>전화 상담</span><b data-config="phone">010-2660-2010</b>
+    </a>
+    <a class="drawer__row" href="sms:01026602010" data-config-href="sms_href">
+      <span>문자 상담</span><b>문자 보내기</b>
+    </a>
+    <a class="drawer__row" href="https://open.kakao.com/o/sOMTHR1i" target="_blank" rel="noopener" data-config-href="kakao_url">
+      <span>카카오톡 1:1 상담</span><b>채팅 열기</b>
     </a>
 
-    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">
-      <span></span><span></span><span></span>
-    </button>
+    <p class="drawer__note" data-config="intro">하남시를 중심으로 창고·공장·상가·사무실·토지 매물을 안내합니다.</p>
   </div>
-</header>
+</div>
+
+<!-- 카테고리 탭 -->
+<div class="tabsbar" id="tabsBar">
+  <div class="wrap tabs" id="tabs" aria-label="매물 분류">
+    <a class="tab is-on" href="#type=all" data-type="all">전체<b data-count="all">–</b></a>
+    <a class="tab" href="#type=창고" data-type="창고">창고<b data-count="창고">–</b></a>
+    <a class="tab" href="#type=공장" data-type="공장">공장<b data-count="공장">–</b></a>
+    <a class="tab" href="#type=상가·사무실" data-type="상가·사무실">상가·사무실<b data-count="상가·사무실">–</b></a>
+    <a class="tab" href="#type=토지·기타" data-type="토지·기타">토지·기타<b data-count="토지·기타">–</b></a>
+  </div>
+</div>
 
 <main id="main">
 
   <!-- ============================ 목록 화면 ============================ -->
   <section id="listView">
-    <div class="hero">
-      <div class="wrap hero__in">
-        <p class="hero__eyebrow">HANAM · NAMYANGJU COMMERCIAL</p>
-        <h1 class="hero__title">
-          하남 창고·공장·상가,<br>
-          <span>조건에 맞는 매물</span>을 한 곳에서
-        </h1>
-        <p class="hero__sub" data-config="intro">하남시를 중심으로 창고·공장·상가·사무실·토지 매물을 안내합니다.</p>
 
-        <form class="search" id="searchForm" role="search" onsubmit="return false">
-          <label class="search__field">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <input id="kw" type="search" placeholder="동 이름이나 특징으로 검색 (예: 초이동, 층고, 주차)" autocomplete="off" aria-label="매물 검색">
-          </label>
-          <button class="btn btn--dark" id="searchBtn" type="submit">매물 검색</button>
-        </form>
-
-        <ul class="hero__stats" id="heroStats" aria-label="유형별 매물 수"></ul>
-      </div>
-    </div>
-
-    <div class="filterbar" id="filterbar">
-      <div class="wrap filterbar__in">
-        <button class="btn btn--ghost adv-toggle" id="advToggle" type="button" aria-expanded="false" aria-controls="advPanel">
-          상세 조건검색 <span class="adv-toggle__caret" aria-hidden="true">▾</span>
+    <div class="filters" id="filterbar">
+      <div class="wrap filters__in">
+        <button class="pill" id="advToggle" type="button" aria-expanded="false" aria-controls="advPanel">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="7" r="2.1" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="17" r="2.1" stroke="currentColor" stroke-width="1.7"/></svg>
+          상세 조건검색 <span class="caret" aria-hidden="true">▾</span>
+          <span class="pill__n" id="advCountBadge" hidden>0</span>
         </button>
-        <select id="fDong" aria-label="지역 선택"><option value="">전체 지역</option></select>
-        <select id="fDeal" aria-label="거래 방식">
-          <option value="">임대·매매 전체</option>
-          <option value="임대">임대</option>
-          <option value="매매">매매</option>
-        </select>
-        <select id="fArea" aria-label="면적">
-          <option value="">전체 면적</option>
-          <option value="lte30">30평 이하</option>
-          <option value="30-60">30~60평</option>
-          <option value="60-100">60~100평</option>
-          <option value="100-300">100~300평</option>
-          <option value="gte300">300평 이상</option>
-        </select>
-        <select id="fDep" aria-label="보증금 범위">
-          <option value="">보증금 전체</option>
-          <option value="1000">1천만 이하</option>
-          <option value="3000">3천만 이하</option>
-          <option value="5000">5천만 이하</option>
-          <option value="10000">1억 이하</option>
-          <option value="30000">3억 이하</option>
-        </select>
-        <select id="fRent" aria-label="월세 범위">
-          <option value="">월세 전체</option>
-          <option value="100">100만 이하</option>
-          <option value="200">200만 이하</option>
-          <option value="300">300만 이하</option>
-          <option value="500">500만 이하</option>
-          <option value="1000">1,000만 이하</option>
-        </select>
-        <select id="fSort" aria-label="정렬">
+        <select id="fSort" class="mini-select" aria-label="정렬">
           <option value="new">최신순</option>
           <option value="rent">월세 낮은순</option>
           <option value="area">면적 큰순</option>
           <option value="dep">보증금 낮은순</option>
         </select>
-        <button class="btn btn--ghost" id="resetBtn" type="button">초기화</button>
+        <button class="pill pill--reset" id="resetBtn" type="button">초기화</button>
       </div>
     </div>
 
     <!-- 상세 조건검색 패널 -->
     <div class="adv" id="advPanel" hidden>
       <div class="wrap adv__in">
+        <form class="kwsearch" id="searchForm" role="search" onsubmit="return false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="kw" type="search" placeholder="동 이름이나 특징으로 검색 (예: 초이동, 층고, 주차)" autocomplete="off" aria-label="매물 검색">
+          <button class="kwsearch__btn" type="submit">검색</button>
+        </form>
+
         <div class="adv__cols">
+          <div class="adv__field">
+            <span class="adv__label">지역</span>
+            <select id="fDong" class="adv__select" aria-label="지역 선택"><option value="">전체 지역</option></select>
+          </div>
+          <div class="adv__field">
+            <span class="adv__label">거래 방식</span>
+            <select id="fDeal" class="adv__select" aria-label="거래 방식">
+              <option value="">임대·매매 전체</option>
+              <option value="임대">임대</option>
+              <option value="매매">매매</option>
+            </select>
+          </div>
           <div class="adv__field">
             <span class="adv__label">보증금 <em>만원</em></span>
             <div class="range">
@@ -179,19 +173,26 @@
               <button class="chip" type="button" data-floor="2up" aria-pressed="false">2층 이상</button>
             </div>
           </div>
-          <div class="adv__field adv__field--wide">
-            <span class="adv__label">특징 · 옵션 <em>여러 개 선택</em></span>
-            <div class="chips" id="optChips" role="group" aria-label="특징·옵션 조건">
-              <button class="chip" type="button" data-opt="parking" aria-pressed="false">주차</button>
-              <button class="chip" type="button" data-opt="yard" aria-pressed="false">마당·단독</button>
-              <button class="chip" type="button" data-opt="truck" aria-pressed="false">대형차·진입</button>
-              <button class="chip" type="button" data-opt="new" aria-pressed="false">신축</button>
-              <button class="chip" type="button" data-opt="avail" aria-pressed="false">즉시입주</button>
-              <button class="chip" type="button" data-opt="photo" aria-pressed="false">사진 있는 매물만</button>
-            </div>
+        </div>
+
+        <div class="adv__field adv__field--wide">
+          <span class="adv__label">특징 · 옵션 <em>여러 개 선택</em></span>
+          <div class="chips" id="optChips" role="group" aria-label="특징·옵션 조건">
+            <button class="chip" type="button" data-opt="parking" aria-pressed="false">주차</button>
+            <button class="chip" type="button" data-opt="yard" aria-pressed="false">마당·단독</button>
+            <button class="chip" type="button" data-opt="truck" aria-pressed="false">대형차·진입</button>
+            <button class="chip" type="button" data-opt="new" aria-pressed="false">신축</button>
+            <button class="chip" type="button" data-opt="avail" aria-pressed="false">즉시입주</button>
+            <button class="chip" type="button" data-opt="photo" aria-pressed="false">사진 있는 매물만</button>
           </div>
         </div>
+
         <p class="adv__note">면적·금액·층수 정보가 없는 매물은 해당 조건에서 제외됩니다. 조건은 조합해서 바로 적용됩니다.</p>
+
+        <div class="adv__foot">
+          <button class="btn btn--ghost" id="advReset" type="button">조건 초기화</button>
+          <button class="btn btn--dark" id="advApply" type="button">매물 보기 <span id="advResultCount">–</span>건</button>
+        </div>
       </div>
     </div>
 
@@ -202,9 +203,9 @@
       </div>
     </div>
 
-    <div class="wrap listhead">
-      <h2 class="listhead__title" id="listTitle">전체 매물</h2>
-      <p class="listhead__count"><b id="resultCount">–</b>건 <span id="resultNote"></span></p>
+    <div class="wrap listmeta">
+      <h2 class="listmeta__title" id="listTitle">전체 매물</h2>
+      <p class="listmeta__count"><b id="resultCount">–</b>건 <span id="resultNote"></span></p>
     </div>
 
     <div class="wrap">
@@ -221,19 +222,6 @@
         <button class="btn btn--line" id="moreBtn" type="button" hidden>매물 더 보기 <span id="moreCount"></span></button>
       </div>
     </div>
-
-    <section class="cta">
-      <div class="wrap cta__in">
-        <div>
-          <h3>찾으시는 조건이 따로 있으신가요?</h3>
-          <p>용도·면적·예산을 알려 주시면 조건에 맞는 매물을 찾아 안내해 드립니다. 급하시면 전화가 가장 빠릅니다.</p>
-        </div>
-        <div class="cta__actions">
-          <a class="btn btn--white" href="tel:01026602010" data-config-href="phone_href">전화 문의 <span data-config="phone">010-2660-2010</span></a>
-          <a class="btn btn--ghost" href="sms:01026602010" data-config-href="sms_href">문자 문의</a>
-        </div>
-      </div>
-    </section>
   </section>
 
   <!-- ============================ 상세 화면 ============================ -->
@@ -251,9 +239,6 @@
 <footer class="footer">
   <div class="wrap footer__in">
     <div class="footer__brand">
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="30" height="30" fill="none"><rect x="1.5" y="1.5" width="45" height="45" rx="10" stroke="currentColor" stroke-width="1.6"/><path d="M14 17h20M24 17v16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
-      </span>
       <div>
         <strong data-config="legal_name">(주)황금부동산중개법인</strong>
         <a class="footer__tel" href="tel:01026602010" data-config-href="phone_href"><span data-config="phone">010-2660-2010</span></a>
@@ -276,33 +261,43 @@
   </div>
 </footer>
 
-<div class="stickybar" id="stickyBar" hidden>
-  <a class="btn btn--dark" id="stickyCall" href="tel:01026602010" data-config-href="phone_href">전화 문의</a>
-  <a class="btn btn--ghost" id="stickySms" href="sms:01026602010" data-config-href="sms_href">문자 문의</a>
-  <a class="btn btn--kakao" id="stickyKakao" href="https://open.kakao.com/o/sOMTHR1i" target="_blank" rel="noopener" data-config-href="kakao_url">카톡 문의</a>
+<!-- 카톡 상담 배너 -->
+<div class="consult" id="consult">
+  <div class="consult__wrap">
+  <a class="consult__card" href="https://open.kakao.com/o/sOMTHR1i" target="_blank" rel="noopener" data-config-href="kakao_url">
+    <span class="consult__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 4.2c-4.5 0-8.1 2.9-8.1 6.5 0 2.3 1.5 4.3 3.8 5.5l-.9 3.2 3.3-1.8c.6.1 1.3.2 1.9.2 4.5 0 8.1-2.9 8.1-6.5S16.5 4.2 12 4.2Z" fill="#191919"/></svg>
+    </span>
+    <span class="consult__txt">
+      <strong>궁금한 건 카톡으로 문의하세요</strong>
+      <span class="consult__sub"><i class="dot" aria-hidden="true"></i>바로 답변드릴게요</span>
+    </span>
+  </a>
+  <button class="consult__close" id="consultClose" type="button" aria-label="상담 배너 닫기">×</button>
+  </div>
 </div>
 
-<!-- 카톡 상담: 우측 하단 플로팅 버튼 + 작은 상담 창 -->
-<div class="kakao" id="kakaoWidget">
-  <div class="kakao__pop" id="kakaoPop" role="dialog" aria-labelledby="kakaoPopTitle" hidden>
-    <div class="kakao__head">
-      <span class="kakao__mark" aria-hidden="true">💬</span>
-      <div class="kakao__headtext">
-        <strong id="kakaoPopTitle">황금부동산 1:1 카톡 상담</strong>
-        <small>남겨 주신 문의는 확인 후 순차로 답변드립니다.</small>
-      </div>
-      <button type="button" class="kakao__close" id="kakaoClose" aria-label="상담 창 닫기">×</button>
-    </div>
-    <p class="kakao__text">궁금한 매물 번호(NO.)나 조건(지역·면적·예산)을 채팅으로 남겨 주세요. 확인 후 조건에 맞는 매물을 안내해 드립니다.</p>
-    <a class="kakao__go" id="kakaoOpen" href="https://open.kakao.com/o/sOMTHR1i" target="_blank" rel="noopener" data-config-href="kakao_url">
-      <span aria-hidden="true">💬</span> 카카오톡 채팅 열기
-    </a>
-    <a class="kakao__tel" href="tel:01026602010" data-config-href="phone_href">급하시면 전화 <b data-config="phone">010-2660-2010</b></a>
-  </div>
-  <button type="button" class="kakao__fab" id="kakaoFab" aria-expanded="false" aria-controls="kakaoPop" aria-haspopup="dialog">
-    <span class="kakao__icon" aria-hidden="true">💬</span><span>카톡 상담</span>
+<!-- 모바일 하단 고정 바 -->
+<nav class="bnav" id="bottomNav" aria-label="빠른 메뉴">
+  <button class="bnav__item is-on" id="bnavList" type="button" data-nav="list">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>전체 매물</span>
   </button>
-</div>
+  <button class="bnav__item" id="bnavFilter" type="button" data-nav="filter">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="7" r="2.1" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="17" r="2.1" stroke="currentColor" stroke-width="1.7"/></svg>
+    <span>조건검색</span>
+  </button>
+  <a class="bnav__item bnav__item--kakao" href="https://open.kakao.com/o/sOMTHR1i" target="_blank" rel="noopener" data-config-href="kakao_url">
+    <span class="bnav__kakao" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 4.2c-4.5 0-8.1 2.9-8.1 6.5 0 2.3 1.5 4.3 3.8 5.5l-.9 3.2 3.3-1.8c.6.1 1.3.2 1.9.2 4.5 0 8.1-2.9 8.1-6.5S16.5 4.2 12 4.2Z" fill="#191919"/></svg>
+    </span>
+    <span>카톡 문의</span>
+  </a>
+  <a class="bnav__item" href="tel:01026602010" data-config-href="phone_href">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M6.6 3.5 9 3l1.6 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.6-.5 2.4c-.3 1.3-1.5 2.2-2.8 2.1C9.9 17 5.6 12.4 4.4 6.3c-.2-1.3.7-2.5 2-2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span>전화하기</span>
+  </a>
+</nav>
 
 <script src="app.js"></script>
 </body>
