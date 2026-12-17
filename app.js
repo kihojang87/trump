@@ -145,6 +145,14 @@
     if (min !== null) return fmt(min) + " 이상";
     return "";
   }
+  /* 면적은 만원 단위가 아니므로 평 단위로 그대로 표기 */
+  function areaRangeText(min, max) {
+    function n(v) { return v.toLocaleString("ko-KR"); }
+    if (min !== null && max !== null) return n(min) + "~" + n(max) + "평";
+    if (max !== null) return n(max) + "평 이하";
+    if (min !== null) return n(min) + "평 이상";
+    return "";
+  }
 
   /* 층수: floors 배열 + area_text/title/floor_total 표기에서 함께 읽는다 (한 번만 계산) */
   function floorsOf(it) {
@@ -255,7 +263,7 @@
     if (state.deal) bits.push(state.deal);
     if (hasRange(state.depMin, state.depMax)) bits.push("보증 " + rangeText(state.depMin, state.depMax));
     if (hasRange(state.rentMin, state.rentMax)) bits.push("월 " + rangeText(state.rentMin, state.rentMax));
-    if (hasRange(state.areaMin, state.areaMax)) bits.push("면적 " + rangeText(state.areaMin, state.areaMax) + "평");
+    if (hasRange(state.areaMin, state.areaMax)) bits.push("면적 " + areaRangeText(state.areaMin, state.areaMax));
     if (state.floor) bits.push(FLOOR_LABEL[state.floor]);
     activeOptKeys().forEach(function (k) { bits.push(OPT_LABEL[k]); });
     if (state.kw) bits.push('"' + state.kw + '"');
@@ -276,7 +284,7 @@
       clear: function () { state.rentMin = null; state.rentMax = null; }
     });
     if (hasRange(state.areaMin, state.areaMax)) list.push({
-      label: "면적 " + rangeText(state.areaMin, state.areaMax) + "평",
+      label: "면적 " + areaRangeText(state.areaMin, state.areaMax),
       clear: function () { state.areaMin = null; state.areaMax = null; }
     });
     if (state.floor) list.push({
