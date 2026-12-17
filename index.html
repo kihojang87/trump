@@ -132,11 +132,18 @@
 
     <div class="wrap listhead">
       <h2 class="listhead__title" id="listTitle">전체 매물</h2>
-      <p class="listhead__count"><b id="resultCount">0</b>건 <span id="resultNote"></span></p>
+      <p class="listhead__count"><b id="resultCount">–</b>건 <span id="resultNote"></span></p>
     </div>
 
     <div class="wrap">
-      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="grid" id="grid" aria-live="polite">
+        <div class="card card--skeleton"><div class="card__media"></div><div class="card__body"><span class="sk sk-1"></span><span class="sk sk-2"></span><span class="sk sk-3"></span></div></div>
+        <div class="card card--skeleton"><div class="card__media"></div><div class="card__body"><span class="sk sk-1"></span><span class="sk sk-2"></span><span class="sk sk-3"></span></div></div>
+        <div class="card card--skeleton"><div class="card__media"></div><div class="card__body"><span class="sk sk-1"></span><span class="sk sk-2"></span><span class="sk sk-3"></span></div></div>
+        <div class="card card--skeleton"><div class="card__media"></div><div class="card__body"><span class="sk sk-1"></span><span class="sk sk-2"></span><span class="sk sk-3"></span></div></div>
+        <div class="card card--skeleton"><div class="card__media"></div><div class="card__body"><span class="sk sk-1"></span><span class="sk sk-2"></span><span class="sk sk-3"></span></div></div>
+        <div class="card card--skeleton"><div class="card__media"></div><div class="card__body"><span class="sk sk-1"></span><span class="sk sk-2"></span><span class="sk sk-3"></span></div></div>
+      </div>
       <p class="empty" id="empty" hidden>조건에 맞는 매물이 없습니다. 조건을 바꾸거나 전화로 문의해 주세요.</p>
       <div class="more">
         <button class="btn btn--line" id="moreBtn" type="button" hidden>매물 더 보기 <span id="moreCount"></span></button>

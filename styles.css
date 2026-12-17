@@ -295,6 +295,16 @@ p { margin: 0; }
 }
 
 .empty { text-align: center; color: var(--muted); padding: 64px 0; font-size: 15px; }
+
+/* 불러오는 동안의 골격 화면 */
+.card--skeleton { pointer-events: none; }
+.card--skeleton .card__media { background: var(--paper-2); }
+.card--skeleton .card__body { gap: 10px; }
+.sk { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #efebe2, #f7f4ee, #efebe2); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+.sk-1 { width: 85%; height: 14px; }
+.sk-2 { width: 55%; }
+.sk-3 { width: 70%; margin-top: 6px; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .more { display: flex; justify-content: center; padding: 30px 0 10px; }
 .more .btn { min-width: 240px; }
 .more .btn span { color: var(--muted); font-weight: 600; font-size: 13px; }
