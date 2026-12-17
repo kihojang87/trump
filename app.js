@@ -29,12 +29,12 @@
     parking: "주차", yard: "마당·단독", truck: "대형차·진입",
     new: "신축", avail: "즉시입주", photo: "사진 있는 매물만"
   };
-  var TYPE_SHORT = { "창고": "창고", "공장": "공장", "상가·사무실": "상가", "토지·기타": "토지" };
-  var TYPE_VALUES = ["창고", "공장", "상가·사무실", "토지·기타"];   // 탭 순서
+  var TYPE_SHORT = { "창고": "창고", "공장": "공장", "상가·사무실": "상가", "토지": "토지", "기타": "기타" };
+  var TYPE_VALUES = ["창고", "공장", "상가·사무실", "토지", "기타"];   // 탭 순서
 
   /* ------------------------------------------------------------ 유형 복수 선택 */
   function typesAll() { return state.types.length === 0; }
-  /* 탭 순서로 정리하고, 네 유형을 다 고르면 '전체'와 같으므로 비운다 */
+  /* 탭 순서로 정리하고, 다섯 유형을 다 고르면 '전체'와 같으므로 비운다 */
   function normalizeTypes(list) {
     var src = list || [];
     var out = TYPE_VALUES.filter(function (t) { return src.indexOf(t) >= 0; });
@@ -93,7 +93,8 @@
     "창고": '<path d="M30 62V40l22-12 22 12v22" /><path d="M30 44h44" /><path d="M40 62V48h12v14" /><path d="M58 62V48h10v14" />',
     "공장": '<path d="M28 62V34l12 6v-6l12 6v-6l12 6v22z" /><path d="M56 44h12v18" /><path d="M34 62v-8h8v8" />',
     "상가·사무실": '<path d="M28 30h48v32H28z" /><path d="M28 42h48" /><path d="M38 42v20" /><path d="M50 42v20" /><path d="M62 42v20" />',
-    "토지·기타": '<path d="M30 58l7-20h18l7 20z" /><path d="M52 38V26" /><path d="M52 26h10l-3 5 3 5H52" /><path d="M26 62h52" />'
+    "토지": '<path d="M30 58l7-20h18l7 20z" /><path d="M52 38V26" /><path d="M52 26h10l-3 5 3 5H52" /><path d="M26 62h52" />',
+    "기타": '<path d="M30 32h40v30H30z" /><path d="M30 42h40" /><path d="M38 56h8" /><path d="M52 56h8" />'
   };
   function placeholder(type) {
     var d = PH[type] || PH["창고"];
@@ -452,7 +453,7 @@
   function areaLine(it) {
     if (!it.area_py) return "";
     var m2 = Math.round(it.area_py * 3.3058);
-    var label = it.type === "토지·기타" ? "면적 " : "전용 ";
+    var label = (it.type === "토지" || it.type === "기타") ? "면적 " : "전용 ";
     return label + m2.toLocaleString("ko-KR") + "㎡(" + pyText(it.area_py) + "평)";
   }
   function floorLine(it) {
@@ -619,7 +620,7 @@
     }
 
     var specs = [];
-    specs.push(["매물 유형", it.type + (it.type_raw && it.type_raw !== it.type ? " (" + it.type_raw + ")" : "")]);
+    specs.push(["매물 유형", it.type]);
     specs.push(["거래 방식", it.sale ? (it.pairs && it.pairs.length ? "매매·임대" : "매매") : "임대"]);
     if (it.area_py) specs.push(["전용·연면적", areaText(it.area_py)]);
     if (it.land_m2) specs.push(["대지면적", it.land_m2.toLocaleString("ko-KR") + "㎡ (" + Math.round(it.land_m2 / 3.3058) + "평)"]);
