@@ -544,10 +544,10 @@ p { margin: 0; }
   .dactions { display: none; }      /* 모바일은 하단 고정 버튼과 겹치지 않게 */
   .footer { padding-bottom: 104px; }
 
-  /* 카톡 플로팅 버튼: 하단 고정 바가 있을 때는 그 위로 올린다 */
+  /* 카톡 플로팅 버튼: 모바일 상세에서는 하단 고정 바의 카톡 문의와 겹치므로 숨긴다 */
   .kakao { right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); gap: 10px; }
   .kakao__fab { padding: 12px 16px; font-size: 14px; }
-  body.has-stickybar .kakao { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body.has-stickybar .kakao { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
