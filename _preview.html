@@ -11,7 +11,22 @@
 </style>
 </head>
 <body>
-<figure><figcaption>목록 390px</figcaption><iframe src="index.html"></iframe></figure>
-<figure><figcaption>상세 390px</figcaption><iframe src="index.html#listing/db483206fe"></iframe></figure>
+<figure><figcaption>목록 390px</figcaption><iframe id="f1" src="index.html"></iframe></figure>
+<figure><figcaption>상세 390px (소개글 위치)</figcaption><iframe id="f2" src="index.html#listing/5f304db4e2"></iframe></figure>
+<figure><figcaption>조건검색 390px</figcaption><iframe id="f3" src="index.html"></iframe></figure>
+<script>
+  document.getElementById('f2').addEventListener('load', function () {
+    setTimeout(function () { try { this.contentWindow.scrollTo(0, 980); } catch (e) {} }.bind(this), 500);
+  });
+  document.getElementById('f3').addEventListener('load', function () {
+    setTimeout(function () {
+      try {
+        var d = this.contentDocument;
+        d.querySelector('#advToggle').click();
+        d.querySelector('#optChips .chip').click();
+      } catch (e) {}
+    }.bind(this), 600);
+  });
+</script>
 </body>
 </html>

@@ -660,6 +660,9 @@ body.is-detail .tabsbar, body.is-detail .filters { display: none; }
   .adv__field:nth-child(3) { grid-column: 1 / -1; }   /* 보증금 범위는 한 줄 전체 */
   .adv__field:nth-child(4) { grid-column: 1 / -1; }
   .adv__field:nth-child(5) { grid-column: 1 / -1; }
+  .adv__field:nth-child(6) { grid-column: 1 / -1; }
+  .kwsearch { padding-right: 5px; }
+  .kwsearch__btn { padding: 8px 13px; font-size: 12.5px; }
 }
 
 @media (max-width: 899px) and (min-width: 641px) {
