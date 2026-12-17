@@ -1,4 +1,4 @@
-/* 트럼프부동산 — 매물 목록/상세 스크립트
+/* 황금부동산 — 매물 목록/상세 스크립트
    데이터: data/listings.json (sync_from_miniapp.py 로 생성), site-config.json (상호·연락처·푸터 정보) */
 
 (function () {
@@ -338,7 +338,7 @@
       "</section>" +
 
       '<div class="agent">' +
-        "<div><strong>문의 · " + esc(CFG.legal_name || "(주)중개법인 트럼프부동산") + "</strong><br><span>매물번호 " + cardNo(it) + " · " + esc(shortLoc(it.loc)) + "</span></div>" +
+        "<div><strong>문의 · " + esc(CFG.legal_name || "(주)황금부동산중개법인") + "</strong><br><span>매물번호 " + cardNo(it) + " · " + esc(shortLoc(it.loc)) + "</span></div>" +
         '<a href="tel:' + tel + '">' + esc(CFG.phone || "010-2660-2010") + "</a>" +
       "</div>" +
       relatedHTML(it);
@@ -367,7 +367,7 @@
       return;
     }
     body.innerHTML = detailHTML(it);
-    document.title = it.title + " · 트럼프부동산";
+    document.title = it.title + " · 황금부동산";
     window.scrollTo(0, 0);
 
     var thumbs = $("#thumbs");
