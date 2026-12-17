@@ -67,13 +67,13 @@
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 315" width="420" height="315">' +
       '<defs><pattern id="g" width="13" height="13" patternUnits="userSpaceOnUse">' +
-      '<path d="M13 0H0v13" fill="none" stroke="#d9d3c6" stroke-width="1"/></pattern></defs>' +
-      '<rect width="420" height="315" fill="#efeae1"/>' +
+      '<path d="M13 0H0v13" fill="none" stroke="#e8d8d4" stroke-width="1"/></pattern></defs>' +
+      '<rect width="420" height="315" fill="#f9f1ef"/>' +
       '<rect x="0" y="0" width="420" height="315" fill="url(#g)" opacity=".55"/>' +
-      '<g transform="translate(158,92) scale(1.05)" fill="none" stroke="#b9ae99" stroke-width="2.6" ' +
+      '<g transform="translate(158,92) scale(1.05)" fill="none" stroke="#c9a9a3" stroke-width="2.6" ' +
       'stroke-linecap="round" stroke-linejoin="round">' + d + "</g>" +
       '<text x="210" y="252" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="15" ' +
-      'fill="#9b9384" letter-spacing="2">' + esc(type) + "</text></svg>";
+      'fill="#a9908b" letter-spacing="2">' + esc(type) + "</text></svg>";
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
   function photoOf(it) {
@@ -166,7 +166,7 @@
 
   function cardHTML(it) {
     var badges = (it.badges || []).map(function (b, i) {
-      var cls = b === "추천" ? "badge--brass" : (b === "신축" ? "badge--green" : "badge");
+      var cls = b === "추천" ? "badge--accent" : (b === "신축" ? "badge--green" : "badge");
       return '<span class="badge ' + cls + '">' + esc(b) + "</span>";
     }).join("");
 
@@ -257,7 +257,7 @@
   function detailHTML(it) {
     var photos = (it.photos && it.photos.length) ? it.photos : [placeholder(it.type)];
     var badges = (it.badges || []).map(function (b) {
-      var cls = b === "추천" ? "badge--brass" : (b === "신축" ? "badge--green" : "");
+      var cls = b === "추천" ? "badge--accent" : (b === "신축" ? "badge--green" : "");
       return '<span class="badge ' + cls + '">' + esc(b) + "</span>";
     }).join("");
 
