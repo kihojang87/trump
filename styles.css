@@ -537,6 +537,9 @@ p { margin: 0; }
 }
 .kakao__icon { font-size: 16px; line-height: 1; }
 
+/* 상세 조건검색 패널이 열려 있는 동안은 플로팅 카톡 버튼이 조건 칩을 가리지 않게 숨긴다 */
+body.adv-open .kakao { display: none; }
+
 .kakao__pop {
   width: 302px; max-width: calc(100vw - 28px);
   padding: 16px 16px 14px;

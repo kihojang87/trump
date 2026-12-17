@@ -393,12 +393,15 @@
     var panel = $("#advPanel"), btn = $("#advToggle");
     if (!panel || !btn) return;
     panel.hidden = !open;
+    document.body.classList.toggle("adv-open", open);
     btn.setAttribute("aria-expanded", open ? "true" : "false");
     if (!open) return;
-    // 필터바에 가려지지 않게 패널 머리를 보이는 위치로 맞춘다
+    // 없으면 패널이 화면 밖으로 나가거나 필터바에 가려지므로, 패널 머리를 필터바 바로 밑에 맞춘다
     var head = $("#header").offsetHeight + $("#filterbar").offsetHeight;
-    var top = panel.getBoundingClientRect().top + window.scrollY - head - 8;
-    if (panel.getBoundingClientRect().top < head + 4) window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    var r = panel.getBoundingClientRect();
+    if (r.top < head + 4 || r.bottom > window.innerHeight - 8) {
+      window.scrollTo({ top: Math.max(0, r.top + window.scrollY - head - 8), behavior: "smooth" });
+    }
   }
 
   /* ------------------------------------------------------------ 카드 */
