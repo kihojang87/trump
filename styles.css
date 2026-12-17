@@ -624,7 +624,7 @@ body.is-detail .tabsbar, body.is-detail .filters { display: none; }
 
 @media (min-width: 900px) {
   :root { --hdr-h: 64px; --tabs-h: 48px; }
-  .hdr__in { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
+  .hdr__in { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .hdr__menu { display: none; }
   .brand { justify-self: start; }
   .hdr__tel { display: inline-flex; }
