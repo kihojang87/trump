@@ -462,6 +462,7 @@ p { margin: 0; }
   .specs dt { width: 76px; }
   #detailView { padding-bottom: 68px; }
   .stickybar { display: flex; }
+  .dactions { display: none; }      /* 모바일은 하단 고정 버튼과 겹치지 않게 */
   .footer { padding-bottom: 90px; }
 }
 
