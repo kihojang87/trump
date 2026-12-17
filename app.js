@@ -10,7 +10,7 @@
   var state = {
     all: [],
     shown: 0,
-    type: "all",
+    types: [],          // 복수 선택. 비어 있으면 '전체' (예: ["창고","공장"])
     dong: "",
     deal: "",
     depMin: null, depMax: null,
@@ -30,6 +30,28 @@
     new: "신축", avail: "즉시입주", photo: "사진 있는 매물만"
   };
   var TYPE_SHORT = { "창고": "창고", "공장": "공장", "상가·사무실": "상가", "토지·기타": "토지" };
+  var TYPE_VALUES = ["창고", "공장", "상가·사무실", "토지·기타"];   // 탭 순서
+
+  /* ------------------------------------------------------------ 유형 복수 선택 */
+  function typesAll() { return state.types.length === 0; }
+  /* 탭 순서로 정리하고, 네 유형을 다 고르면 '전체'와 같으므로 비운다 */
+  function normalizeTypes(list) {
+    var src = list || [];
+    var out = TYPE_VALUES.filter(function (t) { return src.indexOf(t) >= 0; });
+    return out.length >= TYPE_VALUES.length ? [] : out;
+  }
+  function typesFromHash(v) {
+    if (!v || v === "all") return [];
+    return String(v).split(",").map(function (s) {
+      try { return decodeURIComponent(s); } catch (e) { return s; }
+    });
+  }
+  function typeHash() {
+    return "#type=" + state.types.join(",");      // 예: #type=창고,공장
+  }
+  function typeTitle() {
+    return state.types.length ? state.types.join(" · ") + " 매물" : "전체 매물";
+  }
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -199,7 +221,7 @@
     var kw = state.kw.trim().toLowerCase();
     var optKeys = activeOptKeys();
     var out = state.all.filter(function (it) {
-      if (state.type !== "all" && it.type !== state.type) return false;
+      if (!typesAll() && state.types.indexOf(it.type) < 0) return false;
       if (state.dong && it.loc !== state.dong) return false;
       if (state.deal && (it.deal || "").indexOf(state.deal) < 0) return false;
       if (!inRange(it.deposit == null ? null : it.deposit, state.depMin, state.depMax)) return false;
@@ -243,7 +265,7 @@
 
     // 결과·조건이 그대로면 DOM을 다시 그리지 않는다.
     // (범위 입력칸에서 빠져나오는 blur→change때 칩을 다시 그리면, 누르던 × 의 클릭이 사라진다)
-    var sig = state.type + "|" + state.sort + "|" +
+    var sig = state.types.join(",") + "|" + state.sort + "|" +
       out.map(function (it) { return it.slug; }).join(",") + "|" +
       conditionList().map(function (c) { return c.label; }).join(",");
     if (sig === lastRenderSig) return;
@@ -256,7 +278,7 @@
   }
 
   function renderHead() {
-    var label = state.type === "all" ? "전체 매물" : state.type + " 매물";
+    var label = typeTitle();
     if (state.dong) label = shortLoc(state.dong) + " " + label;
     $("#listTitle").textContent = label;
     $("#resultCount").textContent = state.filtered.length.toLocaleString("ko-KR");
@@ -724,7 +746,7 @@
     }
     var mt = h.match(/^type=(.+)$/);
     if (mt) {
-      setType(decodeURIComponent(mt[1]));
+      setTypes(typesFromHash(mt[1]));
       showList(false);
       window.scrollTo(0, $("#listView").offsetTop);
       return;
@@ -733,18 +755,36 @@
   }
 
   /* ------------------------------------------------------------ 필터 UI */
-  function setType(t) {
-    state.type = t || "all";
-    $$("#tabs .tab").forEach(function (a) {
-      var on = a.getAttribute("data-type") === state.type;
+  function syncTabs() {
+    function mark(a) {
+      var t = a.getAttribute("data-type");
+      var on = (t === "all") ? typesAll() : state.types.indexOf(t) >= 0;
       a.classList.toggle("is-on", on);
       a.setAttribute("aria-current", on ? "true" : "false");
-    });
-    $$("#drawerTypes a").forEach(function (a) {
-      a.classList.toggle("is-on", a.getAttribute("data-type") === state.type);
-    });
+    }
+    $$("#tabs .tab").forEach(mark);
+    $$("#drawerTypes a").forEach(mark);
+  }
+
+  function setTypes(list) {
+    state.types = normalizeTypes(list);
+    syncTabs();
     applyFilters();
     syncBottomNav();
+  }
+
+  /* 유형 하나를 켜고 끈다. '전체'를 누르면 모두 해제. */
+  function toggleType(t) {
+    if (!t || t === "all") { setTypes([]); return; }
+    var next = state.types.slice();
+    var i = next.indexOf(t);
+    if (i >= 0) next.splice(i, 1); else next.push(t);
+    setTypes(next);
+  }
+
+  /* 지금 선택을 URL 해시(#type=창고,공장)에 반영 */
+  function writeTypeHash() {
+    history.replaceState(null, "", typesAll() ? location.pathname : typeHash());
   }
 
   function buildCounts() {
@@ -797,8 +837,10 @@
       if (drawer.hidden) openDrawer(); else closeDrawer();
     });
     $$("#drawerTypes a").forEach(function (a) {
-      a.addEventListener("click", function () {
-        setType(a.getAttribute("data-type"));
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        toggleType(a.getAttribute("data-type"));
+        writeTypeHash();
         closeDrawer();
         showList(false);
         window.scrollTo(0, 0);
@@ -838,7 +880,7 @@
         showList(true);
         return;
       }
-      setType("all");
+      setTypes([]);
       history.replaceState(null, "", location.pathname);
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -858,9 +900,8 @@
     $$("#tabs .tab").forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
-        var t = a.getAttribute("data-type");
-        setType(t);
-        history.replaceState(null, "", t === "all" ? location.pathname : "#type=" + encodeURIComponent(t));
+        toggleType(a.getAttribute("data-type"));
+        writeTypeHash();
         showList(false);
         window.scrollTo({ top: 0, behavior: "auto" });
       });
@@ -935,7 +976,7 @@
 
     $("#resetBtn").addEventListener("click", function () {
       resetAllFilters();
-      setType("all");
+      setTypes([]);
       history.replaceState(null, "", location.pathname);
     });
 
@@ -978,7 +1019,7 @@
       bind();
       bindChrome();
       syncChips();
-      setType("all");
+      setTypes([]);
       route();
       var meta = doc.meta || {};
       var stamp = $("#dataStamp");
