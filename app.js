@@ -154,14 +154,15 @@
     return "";
   }
 
-  /* 층수: floors 배열 + area_text/title/floor_total 표기에서 함께 읽는다 (한 번만 계산) */
+  /* 층수: floors 배열 + area_text/title 표기에서 함께 읽는다 (한 번만 계산)
+     — floor_total은 '3층 / 917㎡'처럼 면적이 섮여 오는 경우가 있어 쓰지 않는다 */
   function floorsOf(it) {
     if (it.__floors) return it.__floors;
     var seen = {}, out = [];
     function add(n) { if (n && !seen[n]) { seen[n] = 1; out.push(n); } }
     (it.floors || []).forEach(function (f) { add(+f); });
-    var text = [it.area_text, it.title, it.floor_total].join(" ");
-    var re = /(지하\s*)?(\d{1,2})\s*층/g, m;
+    var text = [it.area_text, it.title].join(" ");
+    var re = /((?:지하|[Bb])\s*)?(\d{1,2})\s*층/g, m;
     while ((m = re.exec(text))) add(m[1] ? -parseInt(m[2], 10) : parseInt(m[2], 10));
     it.__floors = out;
     return out;
