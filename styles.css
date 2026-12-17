@@ -639,6 +639,7 @@ body.is-detail .tabsbar, body.is-detail .filters { display: none; }
   .consult__card { max-width: 340px; }
   .adv__cols { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .adv__field--wide { margin-top: 16px; }
+  .adv__field:nth-child(6) { grid-column: span 2; }
   .adv__foot { justify-content: flex-end; }
   .adv__foot .btn { flex: 0 0 auto; min-width: 150px; }
   .dlayout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
