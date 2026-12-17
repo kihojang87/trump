@@ -168,9 +168,12 @@
 
     var meta = [];
     if (it.area_py) meta.push(areaTextShort(it.area_py));
-    var fl = (it.floors && it.floors.length)
-      ? (it.floors.length === 1 ? it.floors[0] + "층" : "지하~" + Math.max.apply(null, it.floors) + "층")
-      : "";
+    var fl = "";
+    if (it.floors && it.floors.length) {
+      var low = Math.min.apply(null, it.floors), high = Math.max.apply(null, it.floors);
+      var f1 = function (v) { return v < 0 ? "지하" + Math.abs(v) + "층" : v + "층"; };
+      fl = (low === high) ? f1(low) : f1(low) + "~" + f1(high);
+    }
     if (fl) meta.push(fl);
     if (it.floor_total) meta.push(it.floor_total);
 
