@@ -1,0 +1,4 @@
+# 내부 작업 파일 — 사이트에는 올리지 않습니다
+sync_from_miniapp.py
+tools/
+data/_*.json
