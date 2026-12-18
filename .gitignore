@@ -3,3 +3,4 @@ sync_from_miniapp.py
 tools/
 data/_*.json
 INTERNAL-NOTES.md
+__pycache__/
