@@ -137,6 +137,27 @@
     });
   }
 
+  /* ------------------------------------------------------------ 오늘 새로 등록된 매물 */
+  /* 오늘 날짜(한국시간 YYYY-MM-DD). 자정이 지나면 new_on 과 달라져 자동으로 일반 매물로 돌아간다. */
+  function kstToday() {
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function isToday(it) {
+    return !!it && !!it.new_on && it.new_on === kstToday();
+  }
+  /* 자정 직후 열린 화면도 날짜가 바뀌면 다시 정렬·칠하게 한다 */
+  function scheduleMidnightRefresh() {
+    var now = Date.now();
+    var k = new Date(now + 9 * 3600 * 1000);
+    var nextKstMidnight = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() + 1) - 9 * 3600 * 1000;
+    var ms = Math.max(1000, nextKstMidnight - now + 500);
+    setTimeout(function () {
+      lastRenderSig = "";
+      applyFilters();
+      scheduleMidnightRefresh();
+    }, ms);
+  }
+
   /* ------------------------------------------------------------ 필터 */
   function numOrNull(v) {
     var s = String(v == null ? "" : v).replace(/[,\s]/g, "");
@@ -252,7 +273,9 @@
     out.sort(function (a, b) {
       switch (state.sort) {
         case "area_asc":
-          return (a.area_py == null ? 1e9 : a.area_py) - (b.area_py == null ? 1e9 : b.area_py);
+          // 오늘 새로 등록된 매물을 항상 맨 위로, 그 안에서 작은 평수 → 큰 평수 (평수 없으면 뒤)
+          return ((isToday(a) ? 0 : 1) - (isToday(b) ? 0 : 1)) ||
+            (a.area_py == null ? 1e9 : a.area_py) - (b.area_py == null ? 1e9 : b.area_py);
         case "rent":
           return (a.rent == null ? 1e9 : a.rent) - (b.rent == null ? 1e9 : b.rent);
         case "dep":
@@ -519,7 +542,7 @@
     var head = dongOf(it) + " " + dealWord;
 
     return '' +
-      '<a class="card" href="' + href + '" aria-label="' + esc(it.title) + ' 매물 소개 보기">' +
+      '<a class="card' + (isToday(it) ? " item--today" : "") + '" href="' + href + '" aria-label="' + esc(it.title) + ' 매물 소개 보기">' +
         '<span class="card__media">' +
           '<img src="' + media + '" alt="' + esc(it.type + " " + dongOf(it)) + ' 매물 사진" loading="lazy" decoding="async">' +
           (badges ? '<span class="card__badges">' + badges + "</span>" : "") +
@@ -1016,6 +1039,7 @@
       syncChips();
       setTypes([]);
       route();
+      scheduleMidnightRefresh();
       var meta = doc.meta || {};
       var stamp = $("#dataStamp");
       if (stamp && meta.generated_at) stamp.textContent = meta.generated_at.slice(0, 10).replace(/-/g, ".");

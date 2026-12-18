@@ -341,6 +341,12 @@ p { margin: 0; }
 .card:hover { border-color: rgba(17, 17, 17, .28); box-shadow: 0 10px 24px -22px rgba(17, 17, 17, .6); }
 .card:active { background: #fbfbfc; }
 
+/* 오늘 새로 등록된 매물 — 그날 하루만 연한 크림색으로 맨 위에 (미니앱 .card.todaynew 와 같은 색) */
+.item--today,
+.card.item--today { background: #fff8eb; border-color: #efd69e; }
+.card.item--today:hover { border-color: #e2c079; }
+.card.item--today:active { background: #fff2d8; }
+
 .card__media {
   position: relative; flex: none;
   width: 104px; height: 104px; border-radius: 9px; overflow: hidden;
