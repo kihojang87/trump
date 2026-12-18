@@ -19,7 +19,7 @@
     floor: "",
     opts: {},
     kw: "",
-    sort: "new",
+    sort: "area_asc",
     filtered: [],
     scrollY: 0
   };
@@ -251,6 +251,8 @@
 
     out.sort(function (a, b) {
       switch (state.sort) {
+        case "area_asc":
+          return (a.area_py == null ? 1e9 : a.area_py) - (b.area_py == null ? 1e9 : b.area_py);
         case "rent":
           return (a.rent == null ? 1e9 : a.rent) - (b.rent == null ? 1e9 : b.rent);
         case "dep":
@@ -409,11 +411,11 @@
     state.depMin = state.depMax = null;
     state.rentMin = state.rentMax = null;
     state.areaMin = state.areaMax = null;
-    state.floor = ""; state.opts = {}; state.sort = "new";
+    state.floor = ""; state.opts = {}; state.sort = "area_asc";
     $("#kw").value = "";
     $("#fDong").value = "";
     $("#fDeal").value = "";
-    $("#fSort").value = "new";
+    $("#fSort").value = "area_asc";
     refreshFilterUI(true);
   }
 
