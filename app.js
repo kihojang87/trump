@@ -868,14 +868,6 @@
       }
     });
 
-    // 카톡 상담 배너
-    var closeBtn = $("#consultClose");
-    if (closeBtn) closeBtn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      document.body.classList.add("consult-off");
-    });
-
     // 하단 고정 바
     $("#bnavList").addEventListener("click", function () {
       if (document.body.classList.contains("is-detail")) {
