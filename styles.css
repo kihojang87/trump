@@ -205,6 +205,15 @@ p { margin: 0; }
 }
 .pill--reset { border-color: transparent; color: var(--muted); }
 .pill--reset:hover { color: var(--ink); border-color: var(--line); }
+/* 메인 필터바 '사진만' 토글 — 네이티브 체크박스를 숨기고 pill 전체를 버튼처럼 */
+.pill--check { position: relative; }
+.pill--check input {
+  position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0;
+  pointer-events: none;
+}
+.pill--check:focus-within { box-shadow: 0 0 0 2px rgba(17, 17, 17, .18); }
+.pill--check.is-on { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+.pill--check.is-on:hover { border-color: var(--ink); }
 
 .mini-select {
   flex: none; appearance: none;
@@ -634,7 +643,12 @@ body.is-detail .tabsbar, body.is-detail .filters { display: none; }
   .tabs { padding: 0 6px; }
   .tab { min-width: 60px; padding: 0 6px; font-size: 12.5px; gap: 3px; }
   .tab b { font-size: 10px; }
-  .filters__in { padding-top: 7px; padding-bottom: 7px; gap: 5px; }
+  .filters__in {
+    padding-top: 7px; padding-bottom: 7px; gap: 5px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .filters__in::-webkit-scrollbar { display: none; }
+  .filters__in > * { flex: none; }
   .pill { padding: 7px 10px; font-size: 12px; }
   .listmeta { padding-top: 12px; }
   .listmeta__title { font-size: 14.5px; }

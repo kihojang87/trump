@@ -400,6 +400,15 @@
     setSelect($("#fSort"), state.sort);
   }
 
+  /* 메인 필터바 '📷 사진만' 체크 ↔ state.opts.photo 양방향 동기화 */
+  function syncPhotoToggle() {
+    var on = !!state.opts.photo;
+    var cb = $("#fPhoto");
+    if (cb) cb.checked = on;
+    var pill = $("#fPhotoPill");
+    if (pill) pill.classList.toggle("is-on", on);
+  }
+
   function syncChips() {
     $$("#floorChips .chip").forEach(function (b) {
       var on = b.getAttribute("data-floor") === state.floor;
@@ -411,6 +420,7 @@
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    syncPhotoToggle();
   }
 
   function readRangeInputs() {
@@ -941,6 +951,13 @@
     $("#fDong").addEventListener("change", function () { state.dong = this.value; applyFilters(); });
     $("#fDeal").addEventListener("change", function () { state.deal = this.value; applyFilters(); });
     $("#fSort").addEventListener("change", function () { state.sort = this.value; applyFilters(); });
+
+    // 메인 필터바 '📷 사진만' 체크 (상세 패널의 '사진 있는 매물만' 칩과 같은 state.opts.photo)
+    $("#fPhoto").addEventListener("change", function () {
+      if (this.checked) state.opts.photo = true; else delete state.opts.photo;
+      syncChips();
+      applyFilters();
+    });
 
     // 상세 조건: 범위 입력칸
     var rt = null;
