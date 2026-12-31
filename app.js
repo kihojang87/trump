@@ -21,8 +21,11 @@
     kw: "",
     sort: "area_asc",
     filtered: [],
-    scrollY: 0
+    scrollY: 0,
+    pins: {},           // slug -> [lat, lng] (data/pin-coords.json)
+    dongs: {}           // loc  -> [lat, lng] (data/dong-coords.json, 좌표 없을 때 동 중심)
   };
+  var detailMap = null;
 
   var FLOOR_LABEL = { "": "전체", "1": "1층", "b": "지하", "2up": "2층 이상" };
   var OPT_LABEL = {
@@ -718,7 +721,73 @@
         "<div><strong>문의 · " + esc(CFG.legal_name || "(주)황금부동산중개법인") + "</strong><br><span>매물번호 " + cardNo(it) + " · " + esc(shortLoc(it.loc)) + "</span></div>" +
         '<a href="' + esc(telHref()) + '">' + esc(CFG.phone || "010-2660-2010") + "</a>" +
       "</div>" +
-      relatedHTML(it);
+      relatedHTML(it) +
+      mapHTML(it);
+  }
+
+  /* ------------------------------------------------------------ 위치 지도 */
+  function mapHTML(it) {
+    var pin = state.pins[it.slug];
+    var dong = state.dongs[it.loc];
+    if (!pin && !dong) return "";
+    var foot;
+    if (pin) {
+      foot = '<p class="dmap__note">표기된 핀은 해당 매물의 위치 좌표입니다. 정확한 지번은 문의 시 안내해 드립니다.</p>' +
+        '<a class="dmap__link" href="https://map.kakao.com/link/map/' + encodeURIComponent("매물위치") +
+        "," + pin[0] + "," + pin[1] + '" target="_blank" rel="noopener">카카오맵으로 보기</a>';
+    } else {
+      foot = '<p class="dmap__note">동 단위 대략 위치입니다.</p>';
+    }
+    return '<section class="dmap"><h3>위치 지도</h3>' +
+      '<div class="dmap__card"><div class="dmap__canvas" id="detailMap"></div>' +
+      '<div class="dmap__foot">' + foot + "</div></div></section>";
+  }
+
+  function pinIcon() {
+    return L.divIcon({
+      className: "dmap__pin",
+      html: '<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">' +
+        '<path d="M13 1C6.4 1 1 6.4 1 13c0 8.6 12 20 12 20s12-11.4 12-20C25 6.4 19.6 1 13 1Z" fill="#b9382e" stroke="#fff" stroke-width="2"/>' +
+        '<circle cx="13" cy="13" r="4.6" fill="#fff"/></svg>',
+      iconSize: [26, 34],
+      iconAnchor: [13, 34],
+      popupAnchor: [0, -30]
+    });
+  }
+
+  function removeDetailMap() {
+    if (detailMap) {
+      try { detailMap.remove(); } catch (e) { /* 이미 제거된 경우 */ }
+      detailMap = null;
+    }
+  }
+
+  function initDetailMap(it) {
+    removeDetailMap();
+    if (typeof L === "undefined") return;
+    var el = $("#detailMap");
+    if (!el) return;
+    var pin = state.pins[it.slug];
+    var dong = state.dongs[it.loc];
+    var lat, lng, zoom;
+    if (pin) { lat = pin[0]; lng = pin[1]; zoom = 16; }
+    else if (dong) { lat = dong[0]; lng = dong[1]; zoom = 14; }
+    else return;
+
+    detailMap = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], zoom);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    }).addTo(detailMap);
+    if (pin) {
+      L.marker([lat, lng], { icon: pinIcon(), keyboard: false, title: "매물 위치" }).addTo(detailMap);
+    } else {
+      L.circle([lat, lng], {
+        radius: 300, color: "#b9382e", weight: 2, opacity: 0.55,
+        fillColor: "#b9382e", fillOpacity: 0.12
+      }).addTo(detailMap);
+    }
+    setTimeout(function () { if (detailMap) detailMap.invalidateSize(); }, 60);
   }
 
   function relatedHTML(it) {
@@ -741,6 +810,7 @@
 
   function showDetail(slug) {
     var it = state.all.filter(function (x) { return x.slug === slug; })[0];
+    removeDetailMap();
     $("#listView").hidden = true;
     $("#detailView").hidden = false;
     document.body.classList.add("is-detail");
@@ -755,6 +825,7 @@
     document.title = it.title + " · " + (CFG.brand || "황금부동산");
     window.scrollTo(0, 0);
     bindDescMore();
+    initDetailMap(it);
 
     var thumbs = $("#thumbs");
     if (thumbs) {
@@ -771,6 +842,7 @@
   }
 
   function showList(restore) {
+    removeDetailMap();
     $("#listView").hidden = false;
     $("#detailView").hidden = true;
     document.body.classList.remove("is-detail");
@@ -1094,9 +1166,13 @@
   function boot() {
     var cfgP = fetch("site-config.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
     var dataP = fetch("data/listings.json").then(function (r) { return r.json(); });
+    var pinsP = fetch("data/pin-coords.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    var dongsP = fetch("data/dong-coords.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
 
-    Promise.all([cfgP, dataP]).then(function (res) {
+    Promise.all([cfgP, dataP, pinsP, dongsP]).then(function (res) {
       applyConfig(res[0] || {});
+      state.pins = res[2] || {};
+      state.dongs = res[3] || {};
       var doc = res[1] || {};
       state.all = (doc.listings || []).slice();
       state.all.sort(function (a, b) {

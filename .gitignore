@@ -4,3 +4,4 @@ tools/
 data/_*.json
 INTERNAL-NOTES.md
 __pycache__/
+geocode_pins.py
