@@ -716,43 +716,26 @@
       "</div>" +
 
       descHTML(it) +
+      mapHTML(it) +
 
       '<div class="agent">' +
         "<div><strong>문의 · " + esc(CFG.legal_name || "(주)황금부동산중개법인") + "</strong><br><span>매물번호 " + cardNo(it) + " · " + esc(shortLoc(it.loc)) + "</span></div>" +
         '<a href="' + esc(telHref()) + '">' + esc(CFG.phone || "010-2660-2010") + "</a>" +
       "</div>" +
-      relatedHTML(it) +
-      mapHTML(it);
+      relatedHTML(it);
   }
 
-  /* ------------------------------------------------------------ 위치 지도 */
+  /* ------------------------------------------------------------ 위치 지도 (매물 소개 아래 · 원형 대략 표시) */
   function mapHTML(it) {
     var pin = state.pins[it.slug];
     var dong = state.dongs[it.loc];
     if (!pin && !dong) return "";
-    var foot;
-    if (pin) {
-      foot = '<p class="dmap__note">표기된 핀은 해당 매물의 위치 좌표입니다. 정확한 지번은 문의 시 안내해 드립니다.</p>' +
-        '<a class="dmap__link" href="https://map.kakao.com/link/map/' + encodeURIComponent("매물위치") +
-        "," + pin[0] + "," + pin[1] + '" target="_blank" rel="noopener">카카오맵으로 보기</a>';
-    } else {
-      foot = '<p class="dmap__note">동 단위 대략 위치입니다.</p>';
-    }
-    return '<section class="dmap"><h3>위치 지도</h3>' +
+    var note = pin
+      ? "표기된 원은 매물 인근의 대략적인 위치입니다. 정확한 지번은 문의 시 안내해 드립니다."
+      : "동 단위 대략 위치입니다. 정확한 지번은 문의 시 안내해 드립니다.";
+    return '<section class="dmap"><h3>위치</h3>' +
       '<div class="dmap__card"><div class="dmap__canvas" id="detailMap"></div>' +
-      '<div class="dmap__foot">' + foot + "</div></div></section>";
-  }
-
-  function pinIcon() {
-    return L.divIcon({
-      className: "dmap__pin",
-      html: '<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">' +
-        '<path d="M13 1C6.4 1 1 6.4 1 13c0 8.6 12 20 12 20s12-11.4 12-20C25 6.4 19.6 1 13 1Z" fill="#b9382e" stroke="#fff" stroke-width="2"/>' +
-        '<circle cx="13" cy="13" r="4.6" fill="#fff"/></svg>',
-      iconSize: [26, 34],
-      iconAnchor: [13, 34],
-      popupAnchor: [0, -30]
-    });
+      '<div class="dmap__foot"><p class="dmap__note">' + note + "</p></div></div></section>";
   }
 
   function removeDetailMap() {
@@ -769,24 +752,20 @@
     if (!el) return;
     var pin = state.pins[it.slug];
     var dong = state.dongs[it.loc];
-    var lat, lng, zoom;
-    if (pin) { lat = pin[0]; lng = pin[1]; zoom = 16; }
-    else if (dong) { lat = dong[0]; lng = dong[1]; zoom = 14; }
+    var lat, lng, zoom, radius;
+    if (pin) { lat = pin[0]; lng = pin[1]; zoom = 15; radius = 260; }
+    else if (dong) { lat = dong[0]; lng = dong[1]; zoom = 14; radius = 420; }
     else return;
 
     detailMap = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], zoom);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
+      maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
     }).addTo(detailMap);
-    if (pin) {
-      L.marker([lat, lng], { icon: pinIcon(), keyboard: false, title: "매물 위치" }).addTo(detailMap);
-    } else {
-      L.circle([lat, lng], {
-        radius: 300, color: "#b9382e", weight: 2, opacity: 0.55,
-        fillColor: "#b9382e", fillOpacity: 0.12
-      }).addTo(detailMap);
-    }
+    L.circle([lat, lng], {
+      radius: radius, color: "#b9382e", weight: 2, opacity: 0.5,
+      fillColor: "#b9382e", fillOpacity: 0.16
+    }).addTo(detailMap);
     setTimeout(function () { if (detailMap) detailMap.invalidateSize(); }, 60);
   }
 
