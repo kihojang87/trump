@@ -50,7 +50,7 @@
     return "#type=" + state.types.join(",");      // 예: #type=창고,공장
   }
   function typeTitle() {
-    return state.types.length ? state.types.join(" · ") + " 매물" : "전체 매물";
+    return state.types.length ? state.types.join(" · ") + " 매물" : "실시간 매물";
   }
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -541,15 +541,19 @@
     }).join("");
   }
 
-  /* 카드 전체가 상세(#listing/slug)로 가는 링크 */
+  /* 카드 전체가 상세(#listing/slug)로 가는 링크 (빌드업 세로형 4열 카드) */
   function cardHTML(it) {
     var href = "#listing/" + encodeURIComponent(it.slug);
     var media = photoOf(it);
     var badges = badgesHTML(it);
-    var meta = [areaLine(it), floorLine(it)].filter(Boolean).join(" · ");
-    var feat = featText(it);
+    if (isToday(it)) badges = '<span class="badge badge--today">오늘</span>' + badges;
     var dealWord = (it.deal || (it.sale ? "매매" : "임대")).replace("임대/매매", "임대·매매");
-    var head = dongOf(it) + " " + dealWord;
+    var typeLabel = TYPE_SHORT[it.type] || it.type;
+    var head = (it.title && it.title.length > 4) ? it.title : ("[" + typeLabel + "] " + dongOf(it) + " " + dealWord);
+    var locText = shortLoc(it.loc).replace(/\s*일대$/, "");
+    var areaBit = it.area_py ? ('<span><b>면적</b>' + pyText(it.area_py) + '평</span>') : "";
+    var floorText = floorLine(it);
+    var floorBit = floorText ? ('<span><b>층수</b>' + esc(floorText) + '</span>') : ('<span><b>유형</b>' + esc(typeLabel) + '</span>');
 
     return '' +
       '<a class="card' + (isToday(it) ? " item--today" : "") + '" href="' + href + '" aria-label="' + esc(it.title) + ' 매물 소개 보기">' +
@@ -558,11 +562,14 @@
           (badges ? '<span class="card__badges">' + badges + "</span>" : "") +
         "</span>" +
         '<span class="card__body">' +
+          '<span class="card__no">매물번호 ' + esc(cardNo(it).replace(/^No\./, "")) + "</span>" +
+          '<span class="card__title">' + esc(head) + "</span>" +
+          '<span class="card__loc">' +
+            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2" stroke="currentColor" stroke-width="1.8"/></svg>' +
+            esc(locText) +
+          "</span>" +
+          '<span class="card__specs">' + areaBit + floorBit + "</span>" +
           '<span class="card__price">' + priceHTML(it) + "</span>" +
-          '<span class="card__title"><span class="tag">' + esc(TYPE_SHORT[it.type] || it.type) + "</span>" +
-            '<span class="txt">' + esc(head) + "</span></span>" +
-          (meta ? '<span class="card__meta">' + esc(meta) + "</span>" : "") +
-          (feat ? '<span class="card__feat">' + esc(feat) + "</span>" : "") +
         "</span>" +
       "</a>";
   }
@@ -841,11 +848,16 @@
       return a.localeCompare(b);
     });
     var sel = $("#fDong");
+    var hsel = $("#heroDong");
     list.forEach(function (loc) {
       var o = document.createElement("option");
       o.value = loc;
       o.textContent = shortLoc(loc) + " (" + counts[loc] + ")";
       sel.appendChild(o);
+      if (hsel) {
+        var o2 = o.cloneNode(true);
+        hsel.appendChild(o2);
+      }
     });
   }
 
@@ -887,19 +899,62 @@
     });
 
     // 상단 검색 아이콘 → 조건검색 패널
-    $("#searchBtn").addEventListener("click", function () {
-      var open = $("#advPanel").hidden;
-      if (open && !$("#listView").hidden) {
-        setAdvOpen(true, true);
-      } else {
-        setAdvOpen(false);
-        if (document.body.classList.contains("is-detail")) {
-          history.pushState(null, "", location.pathname);
-          showList(true);
-          setAdvOpen(true, true);
-        }
+    function jumpToAdv() {
+      if (document.body.classList.contains("is-detail")) {
+        history.pushState(null, "", location.pathname);
+        showList(true);
       }
+      setAdvOpen(true, true);
+      var panel = $("#advPanel");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    $("#searchBtn").addEventListener("click", jumpToAdv);
+    var gnbSearch = $("#gnbSearch");
+    if (gnbSearch) gnbSearch.addEventListener("click", jumpToAdv);
+    var gnbHome = $("#gnbHome");
+    if (gnbHome) gnbHome.addEventListener("click", function (e) {
+      e.preventDefault();
+      resetAllFilters();
+      setTypes([]);
+      history.replaceState(null, "", location.pathname);
+      showList(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
+    var gnbAll = $("#gnbAll");
+    if (gnbAll) gnbAll.addEventListener("click", function (e) {
+      e.preventDefault();
+      showList(false);
+      var target = $("#tabsBar");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // 히어로 통합 검색바 동기화
+    var heroForm = $("#heroSearchForm");
+    if (heroForm) {
+      heroForm.addEventListener("submit", function () {
+        var deal = $("#heroDeal").value;
+        var type = $("#heroType").value;
+        var dong = $("#heroDong").value;
+        var kw = $("#heroKw").value;
+        state.deal = deal;
+        $("#fDeal").value = deal;
+        state.dong = dong;
+        $("#fDong").value = dong;
+        state.kw = kw;
+        $("#kw").value = kw;
+        setTypes(type ? [type] : []);
+        applyFilters();
+        var target = $("#tabsBar");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      ["#heroDeal", "#heroType", "#heroDong"].forEach(function (id) {
+        var el = $(id);
+        if (!el) return;
+        el.addEventListener("change", function () {
+          heroForm.dispatchEvent(new Event("submit", { cancelable: true }));
+        });
+      });
+    }
 
     // 하단 고정 바
     $("#bnavList").addEventListener("click", function () {
