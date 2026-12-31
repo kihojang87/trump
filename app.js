@@ -19,7 +19,7 @@
     floor: "",
     opts: {},
     kw: "",
-    sort: "area_asc",
+    sort: "new",
     filtered: [],
     scrollY: 0,
     pins: {},           // slug -> [lat, lng] (data/pin-coords.json)
@@ -285,8 +285,12 @@
           return (a.deposit == null ? 1e9 : a.deposit) - (b.deposit == null ? 1e9 : b.deposit);
         case "area":
           return (b.area_py || 0) - (a.area_py || 0);
+        case "new":
         default:
-          return String(b.updated || "").localeCompare(String(a.updated || "")) || a.title.localeCompare(b.title);
+          // 오늘 새로 등록된 매물을 맨 위로, 그 안에서 최신 등록/수정일 순
+          return ((isToday(a) ? 0 : 1) - (isToday(b) ? 0 : 1)) ||
+            String(b.updated || "").localeCompare(String(a.updated || "")) ||
+            a.title.localeCompare(b.title);
       }
     });
 
@@ -447,11 +451,11 @@
     state.depMin = state.depMax = null;
     state.rentMin = state.rentMax = null;
     state.areaMin = state.areaMax = null;
-    state.floor = ""; state.opts = {}; state.sort = "area_asc";
+    state.floor = ""; state.opts = {}; state.sort = "new";
     $("#kw").value = "";
     $("#fDong").value = "";
     $("#fDeal").value = "";
-    $("#fSort").value = "area_asc";
+    $("#fSort").value = "new";
     refreshFilterUI(true);
   }
 
