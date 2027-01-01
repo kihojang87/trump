@@ -762,20 +762,40 @@
     lines.push("제안서 보기: " + proposalLink(items));
     return lines.join("\n");
   }
-  /* 문자 상담 본문 — 길어지지 않게 상위 10건 + 외 N건 (줄마다 짧게: 번호·지역·유형·면적·가격) */
+  /* 문자 상담 본문 — LMS 2,000바이트(UTF-8) 이하 유지: 상위 10건 + 외 N건 (줄마다 짧게: 번호·지역·유형·면적·가격)
+     + 맨 끝에 제안서 공유 링크(?pick=…)를 빈 줄 뒤 단독 줄로 — 길면 목록 줄을 줄여도 링크는 자르지 않는다 */
   function smsLine(it) {
     var bits = [cardNo(it), dongOf(it), it.type];
     if (it.area_py) bits.push(pyText(it.area_py) + "평");
     bits.push(priceText(it));
     return bits.join(" ");
   }
+  function utf8Bytes(s) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) n += 1;
+      else if (c < 0x800) n += 2;
+      else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) { n += 4; i++; }
+      else n += 3;
+    }
+    return n;
+  }
   function smsBody(items) {
-    var MAX = 10;
-    var head = items.slice(0, MAX), rest = items.length - head.length;
-    var lines = ["[황금부동산] 추천 매물 " + items.length + "건 문의드립니다."];
-    head.forEach(function (it, i) { lines.push((i + 1) + ". " + smsLine(it)); });
-    if (rest > 0) lines.push("외 " + rest + "건");
-    return lines.join("\n");
+    if (!items || !items.length) return "";
+    var MAX = 10, LIMIT = 2000;
+    var header = "[황금부동산] 추천 매물 " + items.length + "건 문의드립니다.";
+    var tail = "\n\n제안서 보기:\n" + proposalLink(items);
+    for (var n = Math.min(MAX, items.length); n >= 0; n--) {
+      var rest = items.length - n;
+      var lines = [header];
+      for (var i = 0; i < n; i++) lines.push((i + 1) + ". " + smsLine(items[i]));
+      if (rest > 0) lines.push("외 " + rest + "건");
+      var body = lines.join("\n") + tail;
+      if (utf8Bytes(body) <= LIMIT) return body;
+    }
+    /* 목록을 다 빼도 넘치면(매물이 170건 이상) 머리와 링크만 — 링크는 어떤 경우에도 자르지 않는다 */
+    return header + tail;
   }
   var CTA_ICON = {
     phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6.6 3.5 9 3l1.6 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.6-.5 2.4c-.3 1.3-1.5 2.2-2.8 2.1C9.9 17.6 5.6 12.4 4.4 6.3c-.2-1.3.7-2.5 2-2.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
