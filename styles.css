@@ -703,6 +703,8 @@ body.proposal-open { overflow: hidden; }
 .proposal__btn:hover { background: var(--paper-2); border-color: #9ca3af; }
 .proposal__btn--strong { background: var(--navy); border-color: var(--navy); color: #fff; }
 .proposal__btn--strong:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.proposal__btn--kakao { background: #FEE500; border-color: #FEE500; color: #191919; }
+.proposal__btn--kakao:hover { background: #ffeb33; border-color: #ffeb33; }
 
 .proposal__scroll {
   flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -782,9 +784,61 @@ body.proposal-open { overflow: hidden; }
 }
 .prop-foot__office { margin-top: 4px; font-weight: 700; color: #374151; }
 
-/* 캡처 모드 — 조작 UI를 숨겨 화면을 그대로 찍기 좋게 */
+/* 제안서 하단 상담 연결 CTA — 블랙·화이트 + 카톡 노랑 포인트 */
+.prop-cta {
+  margin-top: 20px; padding: 22px 24px 18px;
+  background: var(--navy); color: #fff; border-radius: 4px;
+  scroll-margin-top: 12px;
+}
+.prop-cta.is-flash { animation: propCtaFlash 1.4s ease; }
+@keyframes propCtaFlash {
+  0% { box-shadow: 0 0 0 0 rgba(254, 229, 0, .9); }
+  100% { box-shadow: 0 0 0 14px rgba(254, 229, 0, 0); }
+}
+.prop-cta__eyebrow {
+  display: inline-block; padding: 2px 8px; border-radius: 2px;
+  background: #FEE500; color: #191919;
+  font-size: 11px; font-weight: 800; letter-spacing: .02em;
+}
+.prop-cta__lead {
+  margin-top: 8px; font-size: clamp(17px, 2.2vw, 21px); font-weight: 800;
+  color: #fff; letter-spacing: -0.03em; line-height: 1.35;
+}
+.prop-cta__lead b { color: #FEE500; font-weight: 800; font-variant-numeric: tabular-nums; }
+.prop-cta__sub { margin-top: 5px; font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
+.prop-cta__actions { display: grid; gap: 8px; margin-top: 14px; }
+.prop-cta__actions--primary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prop-cta__actions--copy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prop-cta__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 46px; padding: 0 10px; border-radius: 4px; border: 1px solid transparent;
+  font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
+  white-space: nowrap; cursor: pointer; text-decoration: none;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.prop-cta__btn svg { flex: none; }
+.prop-cta__btn--call { background: #fff; border-color: #fff; color: #111827; }
+.prop-cta__btn--call:hover { background: #e5e7eb; border-color: #e5e7eb; }
+.prop-cta__btn--sms { background: transparent; border-color: rgba(255, 255, 255, .5); color: #fff; }
+.prop-cta__btn--sms:hover { background: rgba(255, 255, 255, .1); border-color: #fff; }
+.prop-cta__btn--kakao { background: #FEE500; border-color: #FEE500; color: #191919; }
+.prop-cta__btn--kakao:hover { background: #ffeb33; border-color: #ffeb33; }
+.prop-cta__btn--ghost {
+  height: 40px; background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .28); color: #e5e7eb;
+  font-size: 13px; font-weight: 700;
+}
+.prop-cta__btn--ghost:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .55); color: #fff; }
+.prop-cta__contact {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .16);
+  font-size: 12px; font-weight: 600; color: #cbd5e1;
+}
+.prop-cta__contact a { color: #fff; font-weight: 700; }
+
+/* 캡처 모드 — 조작 UI를 숨겨 화면을 그대로 찍기 좋게 (연락처 줄은 남긴다) */
 #proposal.is-shot .proposal__bar,
-#proposal.is-shot .prop-item__remove { display: none; }
+#proposal.is-shot .prop-item__remove,
+#proposal.is-shot .prop-cta__actions { display: none; }
 #proposal.is-shot .proposal__scroll { padding-top: 22px; }
 
 /* 토스트 */
@@ -806,12 +860,17 @@ body.proposal-open { overflow: hidden; }
   .proposal__bar-title { display: none; }
   .proposal__bar { justify-content: space-between; }
   .proposal__bar-actions { margin-left: auto; }
+  .proposal__btn { padding: 0 9px; font-size: 12px; }
   .proposal__scroll { padding: 14px 10px 36px; }
   .proposal__sheet { padding: 18px 14px 16px; }
   .prop-item { grid-template-columns: 96px minmax(0, 1fr); gap: 11px; padding: 14px 0; }
   .prop-item__title { font-size: 14px; }
   .prop-item__price strong { font-size: 15.5px; }
   .prop-head__right { text-align: left; }
+  .prop-cta { margin-top: 16px; padding: 18px 14px 14px; }
+  .prop-cta__btn { height: 44px; padding: 0 4px; gap: 3px; font-size: 13px; }
+  .prop-cta__btn svg { width: 14px; height: 14px; }
+  .prop-cta__btn--ghost { height: 40px; font-size: 12.5px; }
 }
 
 /* 인쇄 / PDF — 제안서만 깔끔하게 */
@@ -820,10 +879,21 @@ body.proposal-open { overflow: hidden; }
   body { background: #fff !important; padding: 0 !important; overflow: visible !important; }
   body.proposal-open > *:not(#proposal) { display: none !important; }
   #proposal { position: static !important; inset: auto !important; display: block !important; background: #fff !important; }
-  .proposal__bar, .prop-item__remove, .toast { display: none !important; }
+  .proposal__bar, .prop-item__remove, .toast, .prop-cta__actions, .prop-cta__sub { display: none !important; }
   .proposal__scroll { position: static !important; overflow: visible !important; height: auto !important; padding: 0 !important; }
   .proposal__sheet { max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
   .prop-item { break-inside: avoid; page-break-inside: avoid; }
+  .prop-cta, .prop-cta.is-flash {
+    background: #fff !important; color: #111827 !important; animation: none !important; box-shadow: none !important;
+    margin-top: 14px !important; padding: 12px 0 0 !important;
+    border: 0 !important; border-top: 1px solid #111827 !important; border-radius: 0 !important;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .prop-cta__eyebrow { padding: 0 !important; background: transparent !important; color: #111827 !important; font-size: 11px !important; }
+  .prop-cta__lead { margin-top: 2px !important; font-size: 13px !important; color: #111827 !important; }
+  .prop-cta__lead b { color: #111827 !important; }
+  .prop-cta__contact { margin-top: 4px !important; padding-top: 0 !important; border-top: 0 !important; font-size: 12px !important; color: #111827 !important; }
+  .prop-cta__contact a { color: #111827 !important; }
   .prop-item__media img, .prop-item__tag--type, .prop-item__feats span {
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }

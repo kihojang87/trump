@@ -6,6 +6,7 @@
 
   var PAGE = 30;
   var KAKAO_FALLBACK = "https://open.kakao.com/o/sOMTHR1i";
+  var SITE_FALLBACK = "https://kihojang87.github.io/trump/";
   var CFG = {};
   var state = {
     all: [],
@@ -721,6 +722,92 @@
       '</div>' +
     '</article>';
   }
+  /* ------ 상담 연결용 요약 텍스트 (공개 필드만: 매물번호·동·유형·면적·가격) ------ */
+  function priceText(it) {
+    var hasPairs = !!(it.pairs && it.pairs.length);
+    function extra() { return (hasPairs && it.pairs.length > 1) ? " 외 " + (it.pairs.length - 1) : ""; }
+    if (it.sale) {
+      var s = "매매 " + fmt(it.sale);
+      if (hasPairs) s += " / 월 " + fmt(it.rent) + extra();
+      return s;
+    }
+    if (hasPairs) {
+      if (it.deposit) return "보증금 " + fmt(it.deposit) + " / 월세 " + fmt(it.rent) + extra();
+      return "월세 " + fmt(it.rent) + " (보증금 없음)" + extra();
+    }
+    if (it.deposit != null || it.rent != null) return "임대 조건 문의";
+    return "조건 문의";
+  }
+  function summaryLine(it) {
+    var bits = [cardNo(it), dongOf(it), it.type];
+    if (it.area_py) bits.push(pyText(it.area_py) + "평");
+    bits.push(priceText(it));
+    return bits.join(" · ");
+  }
+  function siteBase() {
+    var u = CFG.site_url || SITE_FALLBACK;
+    return String(u).replace(/\/+$/, "") + "/";
+  }
+  /* ?pick=공개 slug 목록 — 제안서 순서(지역 가나다순) 그대로 */
+  function proposalLink(items) {
+    return siteBase() + "?pick=" + items.map(function (it) { return it.slug; }).join(",");
+  }
+  /* 상담 내용 복사 · 카톡 자동 복사용 전문 */
+  function consultText(items) {
+    var office = CFG.legal_name || "(주)황금부동산중개법인";
+    var phone = CFG.phone || "010-2660-2010";
+    var lines = ["[황금부동산] 추천 매물 제안서 · " + items.length + "건"];
+    items.forEach(function (it, i) { lines.push((i + 1) + ". " + summaryLine(it)); });
+    lines.push("문의 " + office + " " + phone);
+    lines.push("제안서 보기: " + proposalLink(items));
+    return lines.join("\n");
+  }
+  /* 문자 상담 본문 — 길어지지 않게 상위 10건 + 외 N건 (줄마다 짧게: 번호·지역·유형·면적·가격) */
+  function smsLine(it) {
+    var bits = [cardNo(it), dongOf(it), it.type];
+    if (it.area_py) bits.push(pyText(it.area_py) + "평");
+    bits.push(priceText(it));
+    return bits.join(" ");
+  }
+  function smsBody(items) {
+    var MAX = 10;
+    var head = items.slice(0, MAX), rest = items.length - head.length;
+    var lines = ["[황금부동산] 추천 매물 " + items.length + "건 문의드립니다."];
+    head.forEach(function (it, i) { lines.push((i + 1) + ". " + smsLine(it)); });
+    if (rest > 0) lines.push("외 " + rest + "건");
+    return lines.join("\n");
+  }
+  var CTA_ICON = {
+    phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6.6 3.5 9 3l1.6 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.6-.5 2.4c-.3 1.3-1.5 2.2-2.8 2.1C9.9 17.6 5.6 12.4 4.4 6.3c-.2-1.3.7-2.5 2-2.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5.5 19v-3.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    kakao: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M12 4.2c-4.5 0-8.1 2.9-8.1 6.5 0 2.3 1.5 4.3 3.8 5.5l-.9 3.2 3.3-1.8c.6.1 1.3.2 1.9.2 4.5 0 8.1-2.9 8.1-6.5S16.5 4.2 12 4.2Z" fill="currentColor"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><rect x="9" y="9" width="10" height="11" rx="1.5" stroke="currentColor" stroke-width="1.7"/><path d="M15 9V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17H9" stroke="currentColor" stroke-width="1.7"/></svg>',
+    link: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+  };
+  /* 제안서 카드 목록 맨 아래 상담 CTA — 버튼은 캡처 모드·인쇄에서 숨기고 연락처 줄은 남긴다 */
+  function proposalCtaHTML(items) {
+    var office = CFG.legal_name || "(주)황금부동산중개법인";
+    var phone = CFG.phone || "010-2660-2010";
+    var sms = smsHref() + "?body=" + encodeURIComponent(smsBody(items));
+    var n = items.length.toLocaleString("ko-KR");
+    return '<section class="prop-cta" id="propCta" aria-label="상담 연결">' +
+        '<div class="prop-cta__intro">' +
+          '<p class="prop-cta__eyebrow">상담 연결</p>' +
+          '<p class="prop-cta__lead">선택하신 <b>' + n + '</b>건 매물로 바로 상담받으실 수 있습니다.</p>' +
+          '<p class="prop-cta__sub">전화 · 문자 · 카카오톡 중 편한 방법으로 연락 주세요. 상담 내용을 복사해 두면 더 빠르게 안내드립니다.</p>' +
+        '</div>' +
+        '<div class="prop-cta__actions prop-cta__actions--primary">' +
+          '<a class="prop-cta__btn prop-cta__btn--call" href="' + esc(telHref()) + '">' + CTA_ICON.phone + '전화 상담</a>' +
+          '<a class="prop-cta__btn prop-cta__btn--sms" href="' + esc(sms) + '">' + CTA_ICON.sms + '문자 상담</a>' +
+          '<a class="prop-cta__btn prop-cta__btn--kakao" href="' + esc(kakaoURL()) + '" target="_blank" rel="noopener" data-consult="kakao">' + CTA_ICON.kakao + '카톡 상담</a>' +
+        '</div>' +
+        '<div class="prop-cta__actions prop-cta__actions--copy">' +
+          '<button class="prop-cta__btn prop-cta__btn--ghost" type="button" data-consult="copy">' + CTA_ICON.copy + '상담 내용 복사</button>' +
+          '<button class="prop-cta__btn prop-cta__btn--ghost" type="button" data-consult="link">' + CTA_ICON.link + '제안서 링크 복사</button>' +
+        '</div>' +
+        '<p class="prop-cta__contact">문의 · <a href="' + esc(telHref()) + '">' + esc(office) + ' ' + esc(phone) + '</a></p>' +
+      '</section>';
+  }
   function proposalHTML(items) {
     var date = kstToday().replace(/-/g, ".");
     var office = CFG.legal_name || "(주)황금부동산중개법인";
@@ -737,6 +824,7 @@
         '</div>' +
       '</header>' +
       '<div class="prop-list">' + items.map(propItemHTML).join("") + '</div>' +
+      proposalCtaHTML(items) +
       '<footer class="prop-foot">' +
         '<p>※ 금액·조건은 협의에 따라 달라질 수 있으며, 정확한 위치와 현장 안내는 문의 주시면 도와드리겠습니다.</p>' +
         '<p class="prop-foot__office">' + esc(office) + ' · ' + esc(phone) + '</p>' +
@@ -769,6 +857,7 @@
     ov.classList.remove("is-shot");
     document.body.classList.remove("proposal-open");
     proposalOpen = false;
+    stripPickParam();
     if (lastFocus && lastFocus.focus) {
       try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
     }
@@ -792,6 +881,129 @@
       t.classList.add("is-out");
       toastTimer = setTimeout(function () { t.hidden = true; }, 320);
     }, ms || 1800);
+  }
+
+  /* ------------------------------------------------------------ 제안서 상담 연결 (전화·문자·카톡·복사) */
+  function proposalItemsNow() { return sortByRegion(pickedItems()); }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      if (ta.select) ta.select();
+      var ok = !!(document.execCommand && document.execCommand("copy"));
+      if (document.body.removeChild) document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      function fb() { resolve(fallbackCopy(text)); }
+      try {
+        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, fb);
+          return;
+        }
+      } catch (e) { /* 아래 fallback */ }
+      fb();
+    });
+  }
+  function copyConsultSummary() {
+    var items = proposalItemsNow();
+    if (!items.length) return;
+    copyText(consultText(items)).then(function (ok) {
+      showToast(ok ? "상담 내용이 복사됐어요. 문자·카톡에 붙여넣기 하세요!" : "복사에 실패했어요. 화면의 내용을 길게 눌러 직접 복사해 주세요.", 2400);
+    });
+  }
+  function copyProposalLink() {
+    var items = proposalItemsNow();
+    if (!items.length) return;
+    copyText(proposalLink(items)).then(function (ok) {
+      showToast(ok ? "제안서 링크가 복사됐어요. 받는 분에게 보내면 바로 열립니다!" : "제안서 링크 복사에 실패했어요.", 2400);
+    });
+  }
+  /* 카톡 상담: 링크는 기본 동작으로 열리게 두고, 상담 내용만 클립보드에 함께 복사한다 (복사 실패해도 링크는 열림) */
+  function kakaoConsult() {
+    var items = proposalItemsNow();
+    if (!items.length) return;
+    copyText(consultText(items)).then(function (ok) {
+      showToast(ok ? "상담 내용이 복사됐어요. 카톡에 붙여넣기 하세요!" : "카톡 상담으로 이동합니다. 상담 내용은 직접 복사해 주세요.", 2600);
+    });
+  }
+  /* 상단 바 '상담하기' → 하단 CTA 로 이동 */
+  function jumpToCta() {
+    var sc = $("#propScroll"), cta = $("#propCta");
+    if (!sc || !cta) return;
+    var r = cta.getBoundingClientRect ? cta.getBoundingClientRect() : null;
+    var sr = sc.getBoundingClientRect ? sc.getBoundingClientRect() : null;
+    if (r && sr) {
+      var target = Math.max(0, (sc.scrollTop || 0) + (r.top - sr.top) - 12);
+      if (typeof sc.scrollTo === "function") {
+        try { sc.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { sc.scrollTop = target; }
+      } else {
+        sc.scrollTop = target;
+      }
+    }
+    cta.classList.add("is-flash");
+    setTimeout(function () { cta.classList.remove("is-flash"); }, 1400);
+  }
+
+  /* ------------------------------------------------------------ ?pick= 공유 링크 */
+  function queryParam(name) {
+    var q = String(location.search || "");
+    if (!q && location.href) {
+      var hi = String(location.href).indexOf("?");
+      if (hi >= 0) q = String(location.href).slice(hi);
+    }
+    if (q.charAt(0) === "?") q = q.slice(1);
+    if (!q) return "";
+    var parts = q.split("&");
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      var eq = parts[i].indexOf("=");
+      var k = eq >= 0 ? parts[i].slice(0, eq) : parts[i];
+      var v = eq >= 0 ? parts[i].slice(eq + 1) : "";
+      try { k = decodeURIComponent(k.replace(/\+/g, " ")); } catch (e) { /* 그대로 */ }
+      if (k !== name) continue;
+      v = v.split("#")[0];
+      try { return decodeURIComponent(v.replace(/\+/g, " ")); } catch (e2) { return v; }
+    }
+    return "";
+  }
+  /* 공개 slug 형식(영숫자·하이픈·밑줄 40자 이내)만 받는다 — 중복은 하나로 */
+  function parsePickParam() {
+    var raw = queryParam("pick");
+    if (!raw) return [];
+    var out = [], seen = {};
+    raw.split(",").forEach(function (s) {
+      s = String(s || "").trim();
+      if (!s || !/^[A-Za-z0-9_-]{1,40}$/.test(s)) return;
+      if (seen[s]) return;
+      seen[s] = 1;
+      out.push(s);
+    });
+    return out;
+  }
+  /* URL 에서 pick 파라미터만 조용히 뺀다 (다른 쿼리·해시는 유지) */
+  function stripPickParam() {
+    if (!queryParam("pick")) return;
+    var q = String(location.search || "").replace(/^\?/, "");
+    var keep = [];
+    if (q) {
+      q.split("&").forEach(function (p) {
+        if (!p) return;
+        var k = p.split("=")[0];
+        try { k = decodeURIComponent(k); } catch (e) { /* 그대로 */ }
+        if (k !== "pick") keep.push(p);
+      });
+    }
+    var next = (location.pathname || "/") + (keep.length ? "?" + keep.join("&") : "") + (location.hash || "");
+    try { history.replaceState(null, "", next); } catch (e) { /* 무시 */ }
   }
 
   /* ------------------------------------------------------------ 상세 */
@@ -1375,6 +1587,8 @@
 
     var close = $("#propClose");
     if (close) close.addEventListener("click", closeProposal);
+    var consult = $("#propConsult");
+    if (consult) consult.addEventListener("click", jumpToCta);
     var shot = $("#propShot");
     if (shot) shot.addEventListener("click", enterShotMode);
     var prn = $("#propPrint");
@@ -1384,10 +1598,18 @@
     if (sheet) {
       sheet.addEventListener("click", function (e) {
         var b = e.target && e.target.closest ? e.target.closest("[data-unpick]") : null;
-        if (!b) return;
-        e.preventDefault();
-        togglePick(b.getAttribute("data-unpick"), false);
-        if (!renderProposal()) closeProposal();
+        if (b) {
+          e.preventDefault();
+          togglePick(b.getAttribute("data-unpick"), false);
+          if (!renderProposal()) closeProposal();
+          return;
+        }
+        var c = e.target && e.target.closest ? e.target.closest("[data-consult]") : null;
+        if (!c) return;
+        var kind = c.getAttribute("data-consult");
+        if (kind === "kakao") { kakaoConsult(); return; }   // 링크 기본 이동은 그대로 둔다
+        if (kind === "copy") { e.preventDefault(); copyConsultSummary(); return; }
+        if (kind === "link") { e.preventDefault(); copyProposalLink(); return; }
       });
     }
 
@@ -1419,10 +1641,23 @@
         return String(b.updated || "").localeCompare(String(a.updated || ""));
       });
       // 저장된 선택 복원 — 지금 없는 매물 ID는 무시하고 지운다
-      var saved = loadPicked(), known = {};
-      state.all.forEach(function (it) { if (saved[it.slug]) known[it.slug] = true; });
+      var saved = loadPicked(), known = {}, bySlug = {};
+      state.all.forEach(function (it) { bySlug[it.slug] = true; if (saved[it.slug]) known[it.slug] = true; });
       state.picked = known;
       savePicked();
+      // ?pick= 공유 링크 — 링크에 있는 공개 매물만 골라 제안서를 바로 연다
+      var autoOpen = false;
+      if (queryParam("pick")) {
+        var fromLink = {};
+        parsePickParam().forEach(function (s) { if (bySlug[s]) fromLink[s] = true; });
+        if (Object.keys(fromLink).length) {
+          state.picked = fromLink;
+          savePicked();
+          autoOpen = true;
+        } else {
+          stripPickParam();
+        }
+      }
       $("#listView").setAttribute("data-title", document.title);
       $("#year").textContent = new Date().getFullYear();
       buildCounts();
@@ -1433,6 +1668,7 @@
       syncPickUI();
       setTypes([]);
       route();
+      if (autoOpen) openProposal();
       scheduleMidnightRefresh();
       var meta = doc.meta || {};
       var stamp = $("#dataStamp");
