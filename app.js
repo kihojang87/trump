@@ -23,9 +23,15 @@
     filtered: [],
     scrollY: 0,
     pins: {},           // slug -> [lat, lng] (data/pin-coords.json)
-    dongs: {}           // loc  -> [lat, lng] (data/dong-coords.json, 좌표 없을 때 동 중심)
+    dongs: {},          // loc  -> [lat, lng] (data/dong-coords.json, 좌표 없을 때 동 중심)
+    picked: {}          // slug -> true (제안서에 담은 매물, localStorage 유지)
   };
   var detailMap = null;
+  var PICK_KEY = "hwanggeum.picked.v1";
+  var proposalOpen = false;
+  var shotAt = 0;
+  var lastFocus = null;
+  var toastTimer = null;
 
   var FLOOR_LABEL = { "": "전체", "1": "1층", "b": "지하", "2up": "2층 이상" };
   var OPT_LABEL = {
@@ -548,7 +554,8 @@
     }).join("");
   }
 
-  /* 카드 전체가 상세(#listing/slug)로 가는 링크 (빌드업 세로형 4열 카드) */
+  /* 카드 전체가 상세(#listing/slug)로 가는 링크 (빌드업 세로형 4열 카드)
+     카드 오른쪽 위에 제안서 담기 토글 버튼을 카드 바깥(형제)에 올린다 — <a> 안에 버튼을 넣지 않기 위해서 */
   function cardHTML(it) {
     var href = "#listing/" + encodeURIComponent(it.slug);
     var media = photoOf(it);
@@ -561,24 +568,31 @@
     var areaBit = it.area_py ? ('<span><b>면적</b>' + pyText(it.area_py) + '평</span>') : "";
     var floorText = floorLine(it);
     var floorBit = floorText ? ('<span><b>층수</b>' + esc(floorText) + '</span>') : ('<span><b>유형</b>' + esc(typeLabel) + '</span>');
+    var on = !!state.picked[it.slug];
 
     return '' +
-      '<a class="card' + (isToday(it) ? " item--today" : "") + '" href="' + href + '" aria-label="' + esc(it.title) + ' 매물 소개 보기">' +
-        '<span class="card__media">' +
-          '<img src="' + media + '" alt="' + esc(it.type + " " + dongOf(it)) + ' 매물 사진" loading="lazy" decoding="async">' +
-          (badges ? '<span class="card__badges">' + badges + "</span>" : "") +
-        "</span>" +
-        '<span class="card__body">' +
-          '<span class="card__no">매물번호 ' + esc(cardNo(it).replace(/^No\./, "")) + "</span>" +
-          '<span class="card__title">' + esc(head) + "</span>" +
-          '<span class="card__loc">' +
-            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2" stroke="currentColor" stroke-width="1.8"/></svg>' +
-            esc(locText) +
+      '<div class="cardwrap' + (on ? " is-picked" : "") + '">' +
+        '<a class="card' + (isToday(it) ? " item--today" : "") + '" href="' + href + '" aria-label="' + esc(it.title) + ' 매물 소개 보기">' +
+          '<span class="card__media">' +
+            '<img src="' + media + '" alt="' + esc(it.type + " " + dongOf(it)) + ' 매물 사진" loading="lazy" decoding="async">' +
+            (badges ? '<span class="card__badges">' + badges + "</span>" : "") +
           "</span>" +
-          '<span class="card__specs">' + areaBit + floorBit + "</span>" +
-          '<span class="card__price">' + priceHTML(it) + "</span>" +
-        "</span>" +
-      "</a>";
+          '<span class="card__body">' +
+            '<span class="card__no">매물번호 ' + esc(cardNo(it).replace(/^No\./, "")) + "</span>" +
+            '<span class="card__title">' + esc(head) + "</span>" +
+            '<span class="card__loc">' +
+              '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2" stroke="currentColor" stroke-width="1.8"/></svg>' +
+              esc(locText) +
+            "</span>" +
+            '<span class="card__specs">' + areaBit + floorBit + "</span>" +
+            '<span class="card__price">' + priceHTML(it) + "</span>" +
+          "</span>" +
+        "</a>" +
+        '<button type="button" class="pick' + (on ? " is-on" : "") + '" data-pick="' + esc(it.slug) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(it.title) + ' 제안서에 담기">' +
+          '<span class="pick__box" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+          '<span class="pick__txt">' + (on ? "선택됨" : "선택") + "</span>" +
+        "</button>" +
+      "</div>";
   }
 
   function renderGrid() {
@@ -589,6 +603,195 @@
     var btn = $("#moreBtn");
     btn.hidden = rest <= 0;
     $("#moreCount").textContent = rest > 0 ? "(+" + rest.toLocaleString("ko-KR") + ")" : "";
+  }
+
+  /* ------------------------------------------------------------ 매물 선택(제안서 담기) */
+  function loadPicked() {
+    try {
+      var raw = localStorage.getItem(PICK_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      var map = {};
+      if (Array.isArray(arr)) {
+        arr.forEach(function (s) { if (typeof s === "string" && s) map[s] = true; });
+      }
+      return map;
+    } catch (e) { return {}; }
+  }
+  function savePicked() {
+    try { localStorage.setItem(PICK_KEY, JSON.stringify(Object.keys(state.picked))); } catch (e) { /* 저장 불가 */ }
+  }
+  function pickedCount() { return Object.keys(state.picked).length; }
+  function pickedItems() {
+    return state.all.filter(function (it) { return !!state.picked[it.slug]; });
+  }
+  function togglePick(slug, on) {
+    if (!slug) return;
+    if (on === undefined) on = !state.picked[slug];
+    if (on) state.picked[slug] = true; else delete state.picked[slug];
+    savePicked();
+    syncPickUI();
+  }
+  /* 카드의 선택 버튼·플로팅 바를 state.picked 에 맞춘다 */
+  function syncPickUI() {
+    var n = pickedCount();
+    $$(".pick").forEach(function (b) {
+      var on = !!state.picked[b.getAttribute("data-pick")];
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var t = b.querySelector(".pick__txt");
+      if (t) t.textContent = on ? "선택됨" : "선택";
+      var w = b.parentNode;
+      if (w && w.classList) w.classList.toggle("is-picked", on);
+    });
+    var bar = $("#pickBar");
+    if (bar) bar.hidden = n === 0;
+    var c = $("#pickCount");
+    if (c) c.textContent = n.toLocaleString("ko-KR");
+    document.body.classList.toggle("has-pickbar", n > 0);
+  }
+  function clearPicked() {
+    state.picked = {};
+    savePicked();
+    syncPickUI();
+  }
+
+  /* ------------------------------------------------------------ 손님 제안서 (선택한 매물 모아보기) */
+  /* 지역(동까지) 가나다순 — 지역 제목·건수 헤더 없이 매물만 이어지게 한다 */
+  function sortByRegion(items) {
+    return items.slice().sort(function (a, b) {
+      return String(shortLoc(a.loc)).localeCompare(String(shortLoc(b.loc)), "ko") ||
+        String(a.title || "").localeCompare(String(b.title || ""), "ko") ||
+        String(a.slug || "").localeCompare(String(b.slug || ""));
+    });
+  }
+  function propTags(it) {
+    var out = [];
+    function add(s) { if (s && out.indexOf(s) < 0) out.push(s); }
+    (it.badges || []).forEach(add);
+    var f = it.feat || {};
+    if (f.parking) add("주차 " + Number(f.parking).toLocaleString("ko-KR") + "대");
+    if (f.height) add("층고 " + Number(f.height) + "m");
+    if (f.powerKw) add("전력 " + Number(f.powerKw).toLocaleString("ko-KR") + "kW");
+    if (f.truckTon) add(f.truckTon + "톤 진입");
+    else if (f.freightTon) add("화물엘리베이터 " + f.freightTon + "톤");
+    else if (f.freight) add("화물엘리베이터");
+    if (f.elevator) add("엘리베이터");
+    if (f.mfg) add("제조 가능");
+    if (f.yard) add("마당");
+    if (f.cold) add("냉동·냉장");
+    if (it.avail) {
+      var av = String(it.avail).trim();
+      if (av && !(/^즉시/.test(av) && out.indexOf("즉시입주") >= 0)) add("입주 " + av);
+    }
+    return out;
+  }
+  function propSummary(it) {
+    var s = String(it.desc || it.title || "").replace(/\s+/g, " ").trim();
+    if (s.length > 120) {
+      var cut = s.slice(0, 118);
+      var sp = cut.lastIndexOf(" ");
+      if (sp > 70) cut = cut.slice(0, sp);
+      s = cut.replace(/[\s,·/\-]+$/, "") + "…";
+    }
+    return s;
+  }
+  function propItemHTML(it) {
+    var loc = shortLoc(it.loc).replace(/\s*일대$/, "");
+    var specBits = [];
+    var area = areaLine(it), floor = floorLine(it);
+    if (area) specBits.push(area);
+    if (floor) specBits.push(floor);
+    var tags = propTags(it);
+    var summary = propSummary(it);
+    var dealWord = (it.deal || (it.sale ? "매매" : "임대")).replace("임대/매매", "임대·매매");
+    return '<article class="prop-item" data-slug="' + esc(it.slug) + '">' +
+      '<button type="button" class="prop-item__remove" data-unpick="' + esc(it.slug) + '" aria-label="' + esc(it.title) + ' 선택 해제">×</button>' +
+      '<div class="prop-item__media"><img src="' + photoOf(it) + '" alt="' + esc(it.type + " " + loc) + ' 매물 사진" loading="lazy"></div>' +
+      '<div class="prop-item__body">' +
+        '<div class="prop-item__top">' +
+          '<span class="prop-item__no">' + esc(cardNo(it)) + '</span>' +
+          '<span class="prop-item__tag prop-item__tag--type">' + esc(it.type) + '</span>' +
+          '<span class="prop-item__tag">' + esc(dealWord) + '</span>' +
+        '</div>' +
+        '<h3 class="prop-item__title">' + esc(it.title) + '</h3>' +
+        '<p class="prop-item__loc">' + esc(loc) + (specBits.length ? ' <span>· ' + esc(specBits.join(" · ")) + '</span>' : "") + '</p>' +
+        '<div class="prop-item__price">' + priceHTML(it) + '</div>' +
+        (tags.length ? '<div class="prop-item__feats">' + tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join("") + '</div>' : "") +
+        (summary ? '<p class="prop-item__desc">' + esc(summary) + '</p>' : "") +
+      '</div>' +
+    '</article>';
+  }
+  function proposalHTML(items) {
+    var date = kstToday().replace(/-/g, ".");
+    var office = CFG.legal_name || "(주)황금부동산중개법인";
+    var phone = CFG.phone || "010-2660-2010";
+    return '<header class="prop-head">' +
+        '<div class="prop-head__left">' +
+          '<p class="prop-head__office">' + esc(office) + '</p>' +
+          '<h2 class="prop-head__title" id="propTitle">추천 매물 제안서</h2>' +
+        '</div>' +
+        '<div class="prop-head__right">' +
+          '<p class="prop-head__count">총 <b>' + items.length.toLocaleString("ko-KR") + '</b>건</p>' +
+          '<p class="prop-head__meta">작성일 ' + esc(date) + '</p>' +
+          '<p class="prop-head__meta">문의 <a href="' + esc(telHref()) + '">' + esc(phone) + '</a></p>' +
+        '</div>' +
+      '</header>' +
+      '<div class="prop-list">' + items.map(propItemHTML).join("") + '</div>' +
+      '<footer class="prop-foot">' +
+        '<p>※ 금액·조건은 협의에 따라 달라질 수 있으며, 정확한 위치와 현장 안내는 문의 주시면 도와드리겠습니다.</p>' +
+        '<p class="prop-foot__office">' + esc(office) + ' · ' + esc(phone) + '</p>' +
+      '</footer>';
+  }
+  function renderProposal() {
+    var items = sortByRegion(pickedItems());
+    if (!items.length) return false;
+    $("#propSheet").innerHTML = proposalHTML(items);
+    return true;
+  }
+  function openProposal() {
+    var ov = $("#proposal");
+    if (!ov) return;
+    if (!renderProposal()) return;
+    lastFocus = document.activeElement;
+    ov.classList.remove("is-shot");
+    ov.hidden = false;
+    document.body.classList.add("proposal-open");
+    proposalOpen = true;
+    var sc = $("#propScroll");
+    if (sc) sc.scrollTop = 0;
+    var btn = $("#propClose");
+    if (btn) btn.focus({ preventScroll: true });
+  }
+  function closeProposal() {
+    var ov = $("#proposal");
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    ov.classList.remove("is-shot");
+    document.body.classList.remove("proposal-open");
+    proposalOpen = false;
+    if (lastFocus && lastFocus.focus) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+    }
+    lastFocus = null;
+  }
+  function enterShotMode() {
+    var ov = $("#proposal");
+    if (!ov || ov.hidden) return;
+    shotAt = Date.now();
+    ov.classList.add("is-shot");
+    showToast("캡처 모드 · 화면을 누르거나 Esc 를 누르면 빠져나옵니다", 2200);
+  }
+  function showToast(msg, ms) {
+    var t = $("#toast");
+    if (!t) return;
+    clearTimeout(toastTimer);
+    t.textContent = msg;
+    t.hidden = false;
+    t.classList.remove("is-out");
+    toastTimer = setTimeout(function () {
+      t.classList.add("is-out");
+      toastTimer = setTimeout(function () { t.hidden = true; }, 320);
+    }, ms || 1800);
   }
 
   /* ------------------------------------------------------------ 상세 */
@@ -1138,11 +1341,65 @@
 
     window.addEventListener("hashchange", route);
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !$("#detailView").hidden) {
+      if (e.key !== "Escape") return;
+      if (proposalOpen) {
+        var ov = $("#proposal");
+        if (ov && ov.classList.contains("is-shot")) ov.classList.remove("is-shot");
+        else closeProposal();
+        return;
+      }
+      if (!$("#detailView").hidden) {
         history.pushState(null, "", location.pathname);
         showList(true);
       }
     });
+
+    bindPicking();
+  }
+
+  /* ------------------------------------------------------------ 선택·제안서 이벤트 */
+  function bindPicking() {
+    // 카드의 '선택' 버튼 (카드 링크와 이벤트가 겹치지 않게 막는다)
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-pick]") : null;
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      togglePick(b.getAttribute("data-pick"));
+    });
+
+    var view = $("#pickView");
+    if (view) view.addEventListener("click", openProposal);
+    var clear = $("#pickClear");
+    if (clear) clear.addEventListener("click", clearPicked);
+
+    var close = $("#propClose");
+    if (close) close.addEventListener("click", closeProposal);
+    var shot = $("#propShot");
+    if (shot) shot.addEventListener("click", enterShotMode);
+    var prn = $("#propPrint");
+    if (prn) prn.addEventListener("click", function () { window.print(); });
+
+    var sheet = $("#propSheet");
+    if (sheet) {
+      sheet.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-unpick]") : null;
+        if (!b) return;
+        e.preventDefault();
+        togglePick(b.getAttribute("data-unpick"), false);
+        if (!renderProposal()) closeProposal();
+      });
+    }
+
+    // 캡처 모드에서는 화면을 누르면 빠져나온다 (버튼을 누른 직후의 같은 클릭은 무시)
+    var ov = $("#proposal");
+    if (ov) {
+      ov.addEventListener("click", function () {
+        if (!ov.classList.contains("is-shot")) return;
+        if (Date.now() - shotAt < 450) return;
+        ov.classList.remove("is-shot");
+      });
+    }
   }
 
   /* ------------------------------------------------------------ 시작 */
@@ -1161,6 +1418,11 @@
       state.all.sort(function (a, b) {
         return String(b.updated || "").localeCompare(String(a.updated || ""));
       });
+      // 저장된 선택 복원 — 지금 없는 매물 ID는 무시하고 지운다
+      var saved = loadPicked(), known = {};
+      state.all.forEach(function (it) { if (saved[it.slug]) known[it.slug] = true; });
+      state.picked = known;
+      savePicked();
       $("#listView").setAttribute("data-title", document.title);
       $("#year").textContent = new Date().getFullYear();
       buildCounts();
@@ -1168,6 +1430,7 @@
       bind();
       bindChrome();
       syncChips();
+      syncPickUI();
       setTypes([]);
       route();
       scheduleMidnightRefresh();
